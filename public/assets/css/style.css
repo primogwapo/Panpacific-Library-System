@@ -247,3 +247,9 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
   .side nav a .ic,.side .out .ic{width:26px;height:26px}
   .side nav span,.side .out span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+
+/* ===== phone: nav bar hides on scroll down, returns on scroll up ===== */
+@media (max-width:760px){
+  .side{transition:transform .35s cubic-bezier(.4,0,.2,1)}
+  body.nav-hide .side{transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom)))}
+}

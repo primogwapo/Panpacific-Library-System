@@ -216,8 +216,20 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
 .authform input,.authform .flash{text-shadow:none}
 @media (max-width:980px){.authform{padding:24px 18px}}
 
-/* ===== phone: smooth sign-in <-> sign-up (cross-fade instead of display:none) ===== */
+/* ===== phone (<=980px): the green panel slides up/down, forms cross-fade ===== */
 @media (max-width:980px){
+  body.auth{overflow:hidden}
+  .authwrap{--ph:230px;display:block;height:100vh;height:100dvh;min-height:0;padding:0}
+  .authwrap .slider{position:absolute;left:16px;right:16px;top:16px;width:auto;height:var(--ph);padding:18px;gap:12px;border-radius:32px;overflow:hidden;
+    transform:translateY(calc(100vh - var(--ph) - 32px))!important;transform:translateY(calc(100dvh - var(--ph) - 32px))!important}
+  .authwrap[data-mode=register] .slider{transform:none!important}
+  .authwrap .pane{position:absolute;left:16px;right:16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:0 6px}
+  .authwrap .pane::before,.authwrap .pane::after{content:"";flex:1 0 0}
+  .authwrap .p-login{top:16px;bottom:calc(var(--ph) + 32px)}
+  .authwrap .p-reg{top:calc(var(--ph) + 32px);bottom:16px}
   .authwrap[data-mode=login] .p-reg,.authwrap[data-mode=register] .p-login{display:flex}
-  .authwrap{transition:none}
+  .authform .logo{display:none}
+  .authwrap .slider .logo svg,.authwrap .slider .logo img{width:44px;height:44px;margin-bottom:2px}
+  .authwrap .slider .logo .wm{font-size:20px}.authwrap .slider .logo .sub{font-size:10px;letter-spacing:4px}
+  .slider .msg{gap:12px}.slider .msg p{font-size:13px}.slider .btn{padding:9px 28px}
 }

@@ -233,3 +233,17 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
   .authwrap .slider .logo .wm{font-size:20px}.authwrap .slider .logo .sub{font-size:10px;letter-spacing:4px}
   .slider .msg{gap:12px}.slider .msg p{font-size:13px}.slider .btn{padding:9px 28px}
 }
+
+/* ===== phone: floating pill-shaped bottom tab bar (icons only) ===== */
+@media (max-width:760px){
+  body.shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .side{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:64px;padding:0 6px;border-radius:999px;align-items:center;
+    background:rgba(238,243,240,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(6,42,25,.3)}
+  .side nav{flex:5;gap:2px;align-items:center}
+  .side nav a,.side .out{flex:1;min-height:50px;margin:0 1px;padding:0;border-radius:999px;color:var(--g900);justify-content:center;align-items:center;
+    -webkit-tap-highlight-color:transparent;transition:background .25s,color .25s}
+  .side nav a:hover,.side .out:hover{background:rgba(11,61,36,.08)}
+  .side nav a.on{background:var(--g100);color:var(--g600)}
+  .side nav a .ic,.side .out .ic{width:26px;height:26px}
+  .side nav span,.side .out span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}

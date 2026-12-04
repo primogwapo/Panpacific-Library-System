@@ -235,5 +235,12 @@ document.addEventListener('change', e => {
   if (e.target.id === 'cf' && e.target.files[0]) { coverFrom(URL.createObjectURL(e.target.files[0])); e.target.value = ''; }
 });
 addEventListener('hashchange', render);
+/* phone: hide the bottom nav while scrolling down, show it again when scrolling up */
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = Math.max(0, scrollY), b = document.body;
+  if (!b.classList.contains('shell') || Math.abs(y - lastY) < 8) return;
+  b.classList.toggle('nav-hide', y > lastY && y > 80); lastY = y;
+}, { passive: true });
 setInterval(tick, 15000);
 api('GET', 'me').then(r => { me = r.user; set = r.settings || {}; render(); }).catch(() => { $('#app').innerHTML = '<p style="padding:30px">Cannot reach the server. Please try again in a moment.</p>'; });

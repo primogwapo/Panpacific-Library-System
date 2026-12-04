@@ -109,13 +109,13 @@ V.users = async () => {
 };
 
 /* ---------- site design images (logo, login background, banner) ---------- */
-const DS = { logo: [1, 400], authbg: [3 / 4, 800], banner: [3, 1200] };
+const DS = { logo: [1, 400], authbg: [2.5, 1600], banner: [3, 1200] };
 const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 const uploadImg = async blob => (await api('POST', 'upload', { data: await toURL(blob) })).url;
 const bn = () => set.banner ? `<div class="banner"><img src="${esc(set.banner)}" alt=""></div>` : '';
 V.design = async () => {
-  const items = [['logo', 'Logo', 'Replaces the book icon everywhere (square).'], ['authbg', 'Login panel background', 'Shown behind the green sign-in panel (portrait).'], ['banner', 'Banner', 'Shown on the dashboard and public catalog (wide).']];
-  return titlebar('Site Design') + `<div class="designgrid">${items.map(([k, t, h]) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp" style="aspect-ratio:${DS[k][0]}">${set[k] ? `<img src="${esc(set[k])}" alt="">` : '<span class="dim">No image</span>'}</div><div class="btns"><button class="btn sm" data-a="ds-pick" data-k="${k}">${ic('plus', 14)} Image</button><button class="btn sm grey" data-a="ds-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button class="btn sm grey" data-a="ds-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`).join('')}</div><input type="file" id="df" accept="image/*" hidden>`;
+  const items = [['logo', 'Logo', 'Replaces the book icon everywhere (square).'], ['authbg', 'Sign-in / sign-up background', 'Photo behind the sign-in and sign-up pages (wide). Remove = back to the default photo.'], ['banner', 'Banner', 'Shown on the dashboard and public catalog (wide).']];
+  return titlebar('Site Design') + `<div class="designgrid">${items.map(([k, t, h]) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp" style="aspect-ratio:${DS[k][0]}">${set[k] || k === 'authbg' ? `<img src="${esc(set[k] || 'assets/images/login-background.jpg')}" alt="">` : '<span class="dim">No image</span>'}</div><div class="btns"><button class="btn sm" data-a="ds-pick" data-k="${k}">${ic('plus', 14)} Image</button><button class="btn sm grey" data-a="ds-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button class="btn sm grey" data-a="ds-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`).join('')}</div><input type="file" id="df" accept="image/*" hidden>`;
 };
 
 /* ---------- pages / shell ---------- */
@@ -130,12 +130,12 @@ function shell(inner) {
 function auth(m) {
   document.body.className = 'auth';
   const L = m === 'login', f = (n, p, t = 'text', x = '') => `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`;
-  $('#app').innerHTML = `<div class="authwrap" data-mode="${m}">
+  $('#app').innerHTML = `<div class="authwrap" data-mode="${m}"${set.authbg ? ` style="--authbg:url('${esc(set.authbg)}')"` : ''}>
 <section class="pane authform p-login">${logo()}<h1>Welcome Back !!</h1><p class="lead">Please enter your credentials to log in</p>
 <form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
 <section class="pane authform p-reg">${logo()}<h1>Create Account</h1><p class="lead">Please fill in your details to sign up</p>
 <form data-f="register">${f('name', 'Full name', 'text', 'required')}${f('student_id', 'Student ID (optional)')}${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}${f('confirm', 'Confirm password', 'password', 'required')}<button class="btn wide">SIGN UP</button></form></section>
-<aside class="slider"${set.authbg ? ` style="background:linear-gradient(rgba(11,61,36,.8),rgba(11,61,36,.8)),url('${esc(set.authbg)}') center/cover"` : ''}>${logo(1)}<div class="msgs"><div class="msg m-login"><p>New to our platform? Sign Up now.</p><a class="btn" href="#/register">SIGN UP</a></div><div class="msg m-reg"><p>Your premier digital library for borrowing and reading books.</p><a class="btn" href="#/login">SIGN IN</a></div></div></aside></div>`;
+<aside class="slider">${logo(1)}<div class="msgs"><div class="msg m-login"><p>New to our platform? Sign Up now.</p><a class="btn" href="#/register">SIGN UP</a></div><div class="msg m-reg"><p>Your premier digital library for borrowing and reading books.</p><a class="btn" href="#/login">SIGN IN</a></div></div></aside></div>`;
   document.title = (L ? 'Sign in' : 'Sign up') + ' | ' + SITE;
 }
 

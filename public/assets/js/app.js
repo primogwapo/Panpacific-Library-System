@@ -154,7 +154,7 @@ async function render() {
   let html;
   try { html = await V[a](b); }
   catch (x) { if (x.code === 401) { me = null; return go('/login'); } html = `<div class="flash badbox">${esc(x.message)}</div>`; }
-  $('#app').innerHTML = me ? shell(html) : `<header class="pubbar"><a class="brand" href="#/browse">${logo()}</a><div><a href="#/login" class="btn">Sign in</a><a href="#/register" class="btn ghost">Sign up</a></div></header><main class="pubmain">${html}</main><footer class="pubfoot">${SITE} &middot; Panpacific University North Philippines</footer>`;
+  $('#app').innerHTML = me ? shell(html) : `<header class="pubbar"><a class="brand" href="#/browse">${logo()}</a><div><a href="#/login" class="btn">Sign in</a><a href="#/register" class="btn ghost">Sign up</a></div></header><main class="pubmain">${html}</main><footer class="pubfoot">&copy; 2026 Panpacific University. All rights reserved</footer>`;
   document.title = ({ browse: 'Books', dashboard: 'Dashboard', catalog: 'Catalog', books: 'Manage books', users: 'Manage users', design: 'Site design' }[a]) + ' | ' + SITE;
   const q = $('#q'); if (q) q.oninput = () => { $('#tb').innerHTML = cur(q.value); };
   tick(); scrollTo(0, 0);

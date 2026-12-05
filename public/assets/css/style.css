@@ -253,3 +253,10 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
   .side{transition:transform .35s cubic-bezier(.4,0,.2,1)}
   body.nav-hide .side{transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom)))}
 }
+
+/* ===== tablet / iPad / laptop: sidebar stays fixed (full-height green, log out always visible) ===== */
+@media (min-width:761px){
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:200px;z-index:20;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .wrap{grid-column:2}
+}
+@media (min-width:761px) and (max-width:1024px){.side{width:72px}}

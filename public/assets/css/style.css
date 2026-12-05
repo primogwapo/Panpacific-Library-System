@@ -254,9 +254,12 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
   body.nav-hide .side{transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom)))}
 }
 
-/* ===== tablet / iPad / laptop: sidebar stays fixed (full-height green, log out always visible) ===== */
+/* ===== tablet / iPad / laptop / any landscape: sidebar always visible (fixed, full height) ===== */
 @media (min-width:761px){
-  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:200px;z-index:20;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-  .wrap{grid-column:2}
+  :root{--sw:200px}
+  body.shell{display:block;padding-left:var(--sw)}
+  .wrap{min-width:0}
+  .side{position:fixed;left:0;top:0;bottom:0;height:auto;width:var(--sw);z-index:30;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom));transform:none!important}
 }
-@media (min-width:761px) and (max-width:1024px){.side{width:72px}}
+@media (min-width:761px) and (max-width:1024px){:root{--sw:72px}}
+@media (min-width:761px) and (max-height:520px){.side .brand{padding:10px 0 6px}.side nav a,.side .out{padding-top:9px;padding-bottom:9px}}

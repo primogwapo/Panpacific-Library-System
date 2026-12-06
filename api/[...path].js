@@ -19,6 +19,23 @@ const uidOf = req => {
   return m && sign(m[1] + '.' + m[2]) === m[3] && +m[2] > Date.now() ? +m[1] : 0;
 };
 
+const tok = () => crypto.randomBytes(32).toString('hex'), sh = t => crypto.createHash('sha256').update(String(t)).digest('hex');
+const mailReady = () => !!(process.env.RESEND_API_KEY || (process.env.SMTP_USER && process.env.SMTP_PASS));
+const siteUrl = req => (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'https://' + (req.headers['x-forwarded-host'] || req.headers.host))).replace(/\/$/, '');
+
+async function sendMail(to, subject, html, text) {
+  const from = process.env.MAIL_FROM || (process.env.SMTP_USER ? `"Panpacific University Library" <${process.env.SMTP_USER}>` : 'Panpacific University Library <onboarding@resend.dev>');
+  if (process.env.RESEND_API_KEY) { // option B: Resend (needs a verified domain to reach other people)
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: [to], subject, html, text }) });
+    if (!r.ok) throw new Error('Resend ' + r.status + ': ' + await r.text());
+  } else { // option A: Gmail (or any SMTP) with an app password
+    const t = require('nodemailer').createTransport({ host: process.env.SMTP_HOST || 'smtp.gmail.com', port: 465, secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+    await t.sendMail({ from, to, subject, html, text });
+  }
+}
+const mailSafe = async (...a) => { try { await sendMail(...a); return true; } catch (e) { console.error('MAIL FAILED:', e.message); return false; } };
+const emailHtml = (site, title, intro, btn, link, note) => `<!doctype html><html><body style="margin:0;background:#eef3f0;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center"><table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#0b3d24;padding:22px;text-align:center"><img src="${site}/assets/images/logo-white.png" width="84" alt="" style="display:block;margin:0 auto 8px"><div style="color:#fff;font-size:16px;letter-spacing:1px">Panpacific University Library</div></td></tr><tr><td style="padding:28px 28px 8px;color:#0b3d24"><h2 style="margin:0 0 12px;font-size:20px">${title}</h2><p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#333">${intro}</p><p style="text-align:center;margin:0 0 22px"><a href="${link}" style="background:#0b3d24;color:#fff;text-decoration:none;padding:12px 28px;border-radius:999px;font-weight:bold;font-size:14px;display:inline-block">${btn}</a></p><p style="font-size:12px;color:#666;line-height:1.6;margin:0 0 8px">${note}</p><p style="font-size:11px;color:#888;word-break:break-all;margin:0 0 22px">If the button does not work, copy this link into your browser:<br>${link}</p></td></tr><tr><td style="background:#f4f7f5;padding:14px;text-align:center;font-size:11px;color:#777">&copy; 2026 Panpacific University. All rights reserved</td></tr></table></td></tr></table></body></html>`;
+
 function seed() {
   const bk = (id, title, author, category, copies, isbn) => ({ id, title, author, isbn, category, language: 'English', copies, available: copies, cover: '', created_at: ts() });
   return {
@@ -32,8 +49,12 @@ function seed() {
   };
 }
 
-async function route(m, P, q, b, d, u, res) {
+async function route(m, P, q, b, d, u, res, req) {
   const { users: U, books: B, borrowings: L } = d, S = d.settings = d.settings || {}, today = ts().slice(0, 10);
+  const SV = () => ({ ...S, mail: mailReady() });
+  const cooling = x => x.mail_at && x.mail_at > Date.now() - 60000; // at most one email per minute per account
+  const sendConfirm = async x => { const t = tok(); x.verify_hash = sh(t); x.verify_exp = Date.now() + 864e5; x.mail_at = Date.now(); const link = `${siteUrl(req)}/#/verify/${t}`; const he = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return mailSafe(x.email, 'Confirm your email - Panpacific University Library', emailHtml(siteUrl(req), 'Confirm your email', `Hi ${he(x.name)}, thanks for creating a library account. Please confirm that this email address is yours.`, 'Confirm my email', link, 'This link works for 24 hours. If you did not create this account, you can ignore this email.'), `Hi ${x.name}, confirm your email for the Panpacific University Library: ${link}`); };
   const [a, i = ''] = P, iid = /^\d+$/.test(i) ? +i : 0, str = v => String(v ?? '').trim();
   const nid = l => Math.max(0, ...l.map(x => x.id)) + 1, find = (l, id) => l.find(x => x.id === id), active = r => !r.returned_at;
   const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change });
@@ -59,11 +80,12 @@ async function route(m, P, q, b, d, u, res) {
     return [{ name: n, email: e, student_id: str(b.student_id) || null, role: b.role === 'admin' ? 'admin' : 'student' }, pw];
   };
 
-  if (m === 'GET' && a === 'me') return { user: u ? pub(u) : null, settings: S };
+  if (m === 'GET' && a === 'me') return { user: u ? pub(u) : null, settings: SV() };
 
   if (m === 'POST' && a === 'login') {
     const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase());
     if (!x || !okPw(String(b.password ?? ''), x.password)) throw new Err(401, 'Wrong email or password.');
+    if (x.verified === false) throw new Err(403, 'Please confirm your email first. We sent you a link when you signed up.');
     res.setHeader('Set-Cookie', cookie(x.id)); return { user: pub(x) };
   }
   if (m === 'POST' && a === 'logout') { res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0'); return { ok: 1 }; }
@@ -71,11 +93,43 @@ async function route(m, P, q, b, d, u, res) {
   if (m === 'POST' && a === 'register') {
     if (String(b.password ?? '') !== b.confirm) throw new Err(400, 'Passwords do not match.');
     const [x, pw] = user(b); x.role = 'student';
-    U.push({ id: nid(U), ...x, password: hp(pw), created_at: ts() }); return { message: 'Account created. You can log in now.' };
+    const rec = { id: nid(U), ...x, password: hp(pw), created_at: ts() }; let message = 'Account created. You can log in now.';
+    if (mailReady()) { // confirm the email is real before the account can sign in
+      rec.verified = false;
+      if (await sendConfirm(rec)) message = 'Account created. Please open the confirmation link we emailed you (check spam too), then sign in.';
+      else { delete rec.verified; delete rec.verify_hash; delete rec.verify_exp; } // email service problem: do not lock the student out
+    }
+    U.push(rec); return { message };
   }
-  if (m === 'POST' && a === 'forgot') { // no email service: flag the account so the librarian sees the request
-    const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase()); if (x) x.reset_requested = ts();
+  if (m === 'POST' && a === 'forgot') {
+    const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase());
+    if (mailReady()) {
+      if (x && !cooling(x)) {
+        const t = tok(); x.reset_hash = sh(t); x.reset_exp = Date.now() + 30 * 60e3; x.mail_at = Date.now(); const link = `${siteUrl(req)}/#/reset/${t}`;
+        await mailSafe(x.email, 'Reset your password - Panpacific University Library', emailHtml(siteUrl(req), 'Reset your password', 'We received a request to reset the password of your library account. Tap the button to choose a new one.', 'Choose a new password', link, 'This link works for 30 minutes. If you did not ask for this, you can ignore this email and your password stays the same.'), `Reset your Panpacific University Library password: ${link} (valid for 30 minutes)`);
+      }
+      return { message: 'If that email is registered, we sent a link to reset your password. Check your inbox and spam folder. The link works for 30 minutes.' };
+    }
+    if (x) x.reset_requested = ts(); // no email service: flag the account so the librarian sees the request
     return { message: 'If that email is registered, the librarian has been notified. Ask the librarian for a temporary password, then sign in and choose a new one.' };
+  }
+  if (m === 'POST' && a === 'reset') { // set a new password from the emailed link
+    const pw = String(b.password ?? ''); if (pw.length < 6) throw new Err(400, 'Password must be at least 6 characters.');
+    if (pw !== b.confirm) throw new Err(400, 'Passwords do not match.');
+    const h = sh(str(b.token)), x = U.find(x => x.reset_hash === h && x.reset_exp > Date.now());
+    if (!x) throw new Err(400, 'This reset link is invalid or has expired. Please request a new one.');
+    x.password = hp(pw); x.verified = true; for (const k of ['reset_hash', 'reset_exp', 'must_change', 'reset_requested']) delete x[k];
+    return { message: 'Password changed. You can sign in now.' };
+  }
+  if (m === 'POST' && a === 'verify') {
+    if (i === 'resend') {
+      const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase());
+      if (mailReady() && x && x.verified === false && !cooling(x)) await sendConfirm(x);
+      return { message: 'If that account is waiting for confirmation, we sent the link again. Check your inbox and spam folder.' };
+    }
+    const h = sh(str(b.token)), x = U.find(x => x.verify_hash === h && x.verify_exp > Date.now());
+    if (!x) throw new Err(400, 'This confirmation link is invalid or has expired. Try signing in and ask for a new link.');
+    x.verified = true; delete x.verify_hash; delete x.verify_exp; return { message: 'Email confirmed. You can sign in now.' };
   }
   if (m === 'POST' && a === 'password') {
     need(); const n = String(b.new ?? '');
@@ -86,13 +140,13 @@ async function route(m, P, q, b, d, u, res) {
   }
 
   if (a === 'settings') { // logo / login background / banner images
-    if (m === 'GET') return { settings: S };
+    if (m === 'GET') return { settings: SV() };
     need('admin');
     for (const k of ['logo', 'authbg', 'banner']) if (k in b) {
       const v = str(b[k]); if (v && !IMG_URL.test(v)) throw new Err(400, 'Invalid image.');
       const old = S[k]; S[k] = v; await drop(old);
     }
-    return { settings: S };
+    return { settings: SV() };
   }
 
   if (a === 'books') {
@@ -109,11 +163,11 @@ async function route(m, P, q, b, d, u, res) {
 
   if (a === 'users') {
     need('admin');
-    if (m === 'GET') return U.map(x => ({ ...pub(x), reset_requested: x.reset_requested || null, loans: L.filter(r => r.user_id === x.id && active(r)).length }));
+    if (m === 'GET') return U.map(x => ({ ...pub(x), reset_requested: x.reset_requested || null, verified: x.verified !== false, loans: L.filter(r => r.user_id === x.id && active(r)).length }));
     if (m === 'POST' && P[2] === 'reset') { // librarian issues a temporary password
       const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
       const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; for (let k = 0; k < 8; k++) t += al[crypto.randomInt(al.length)];
-      x.password = hp(t); x.must_change = true; delete x.reset_requested; return { password: t, message: 'Temporary password created.' };
+      x.password = hp(t); x.must_change = true; x.verified = true; delete x.reset_requested; return { password: t, message: 'Temporary password created.' };
     }
     if (m === 'POST') { const [x, pw] = user(b); U.push({ id: nid(U), ...x, password: hp(pw), created_at: ts() }); return { message: 'User added.' }; }
     const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
@@ -192,7 +246,7 @@ module.exports = async (req, res) => {
     }
     let d = await redis.get('db'); if (!d) { d = seed(); await redis.set('db', d); }
     const u = d.users.find(x => x.id === uidOf(req)) || null;
-    const out = await route(m, P, url.searchParams, b, d, u, res);
+    const out = await route(m, P, url.searchParams, b, d, u, res, req);
     if (m !== 'GET' && !['login', 'logout'].includes(P[0])) await redis.set('db', d);
     send(200, out);
   } catch (e) { e instanceof Err ? send(e.code, { error: e.message }) : send(500, { error: 'Server error: ' + e.message }); }

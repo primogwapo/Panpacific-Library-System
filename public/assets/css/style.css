@@ -263,3 +263,15 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
   .side nav span,.side .out span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   body.nav-hide .side{transform:translateY(calc(100% + 28px + env(safe-area-inset-bottom)))}
 }
+
+/* ===== PU Library logo (default): colour on light backgrounds, white on dark ===== */
+.logo img.lgd{display:block;width:58px;height:auto;border-radius:0;object-fit:contain;margin:0 auto 6px}
+.logo img.lg-w{display:none}
+.side .logo img.lg-c,.slider .logo img.lg-c,.authform .logo img.lg-c,.pubbar .logo img.lg-c{display:none}
+.side .logo img.lg-w,.slider .logo img.lg-w,.authform .logo img.lg-w,.pubbar .logo img.lg-w{display:block}
+.logo.big img.lgd{width:128px;margin-bottom:12px}
+.authform .logo img.lgd{width:78px}
+.pubbar .logo img.lgd{width:46px;margin:0 8px 0 0}
+.legend .logo img.lgd{width:54px;margin:0}
+.side .brand .logo img.lgd{width:52px}
+@media (max-width:760px){.logo img.lgd{width:46px}.logo.big img.lgd{width:104px}.legend .logo img.lgd{width:44px}.pubbar .logo img.lgd{width:40px}}

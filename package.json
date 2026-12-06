@@ -4,6 +4,7 @@
   "private": true,
   "description": "Panpacific University Library - static frontend + Vercel serverless API + Upstash Redis JSON database",
   "dependencies": {
-    "@upstash/redis": "^1.34.0"
+    "@upstash/redis": "^1.34.0",
+    "nodemailer": "^6.9.16"
   }
 }

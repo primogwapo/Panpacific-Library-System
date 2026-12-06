@@ -17,3 +17,14 @@ TEST LOCALLY
 
 ADMIN: "Design" page lets you upload/edit the logo, the login-panel background and the banner; Books page has cover images.
 Limits: images max ~500 KB after editing; 3 books per student, 7-day loan.
+
+EMAIL (confirm sign-ups + password reset links)  -- optional, the site works without it
+ Option A - Gmail (no domain needed):
+   1. Use a Gmail account for the library. Turn on 2-Step Verification, then create an "App password" (Google Account > Security).
+   2. Vercel > your project > Settings > Environment Variables, add:
+        SMTP_USER = that Gmail address        SMTP_PASS = the 16-character app password (no spaces)
+        SITE_URL  = https://your-site.vercel.app   (used inside the email links)
+   3. Redeploy.
+ Option B - Resend (needs a domain you own): RESEND_API_KEY and MAIL_FROM (an address on your verified domain), plus SITE_URL.
+ Without these variables the site keeps working: Forgot password > librarian gives a temporary password (Users page > key button).
+ Reset links work 30 minutes and only once; confirmation links work 24 hours; one email per minute per account.

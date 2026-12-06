@@ -36,7 +36,7 @@ async function route(m, P, q, b, d, u, res) {
   const { users: U, books: B, borrowings: L } = d, S = d.settings = d.settings || {}, today = ts().slice(0, 10);
   const [a, i = ''] = P, iid = /^\d+$/.test(i) ? +i : 0, str = v => String(v ?? '').trim();
   const nid = l => Math.max(0, ...l.map(x => x.id)) + 1, find = (l, id) => l.find(x => x.id === id), active = r => !r.returned_at;
-  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at });
+  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change });
   const need = role => { if (!u) throw new Err(401, 'Please sign in.'); if (role && u.role !== role) throw new Err(403, 'Not allowed.'); };
   const loan = r => {
     const k = find(B, r.book_id) || {}, w = find(U, r.user_id) || {};
@@ -73,12 +73,16 @@ async function route(m, P, q, b, d, u, res) {
     const [x, pw] = user(b); x.role = 'student';
     U.push({ id: nid(U), ...x, password: hp(pw), created_at: ts() }); return { message: 'Account created. You can log in now.' };
   }
+  if (m === 'POST' && a === 'forgot') { // no email service: flag the account so the librarian sees the request
+    const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase()); if (x) x.reset_requested = ts();
+    return { message: 'If that email is registered, the librarian has been notified. Ask the librarian for a temporary password, then sign in and choose a new one.' };
+  }
   if (m === 'POST' && a === 'password') {
     need(); const n = String(b.new ?? '');
     if (!okPw(String(b.current ?? ''), u.password)) throw new Err(400, 'Current password is incorrect.');
     if (n.length < 6) throw new Err(400, 'New password must be at least 6 characters.');
     if (n !== b.confirm) throw new Err(400, 'New passwords do not match.');
-    u.password = hp(n); return { message: 'Password changed.' };
+    u.password = hp(n); delete u.must_change; return { message: 'Password changed.' };
   }
 
   if (a === 'settings') { // logo / login background / banner images
@@ -105,7 +109,12 @@ async function route(m, P, q, b, d, u, res) {
 
   if (a === 'users') {
     need('admin');
-    if (m === 'GET') return U.map(x => ({ ...pub(x), loans: L.filter(r => r.user_id === x.id && active(r)).length }));
+    if (m === 'GET') return U.map(x => ({ ...pub(x), reset_requested: x.reset_requested || null, loans: L.filter(r => r.user_id === x.id && active(r)).length }));
+    if (m === 'POST' && P[2] === 'reset') { // librarian issues a temporary password
+      const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
+      const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; for (let k = 0; k < 8; k++) t += al[crypto.randomInt(al.length)];
+      x.password = hp(t); x.must_change = true; delete x.reset_requested; return { password: t, message: 'Temporary password created.' };
+    }
     if (m === 'POST') { const [x, pw] = user(b); U.push({ id: nid(U), ...x, password: hp(pw), created_at: ts() }); return { message: 'User added.' }; }
     const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
     if (m === 'PUT') {
@@ -150,7 +159,7 @@ async function route(m, P, q, b, d, u, res) {
     const o = { out: mine.filter(active).length, back: mine.filter(r => !active(r)).length };
     if (u.role === 'admin') {
       const od = L.filter(r => active(r) && r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date));
-      Object.assign(o, { students: U.filter(x => x.role === 'student').length, titles: B.length, overdue: od.length, late: od.slice(0, 5).map(loan),
+      Object.assign(o, { resets: U.filter(x => x.reset_requested).length, students: U.filter(x => x.role === 'student').length, titles: B.length, overdue: od.length, late: od.slice(0, 5).map(loan),
         admins: U.filter(x => x.role === 'admin').slice(0, 4).map(pub), recent: [...L].sort((x, y) => y.id - x.id).slice(0, 8).map(loan) });
     }
     return o;

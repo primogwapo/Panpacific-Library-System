@@ -275,3 +275,8 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
 .legend .logo img.lgd{width:54px;margin:0}
 .side .brand .logo img.lgd{width:52px}
 @media (max-width:760px){.logo img.lgd{width:46px}.logo.big img.lgd{width:104px}.legend .logo img.lgd{width:44px}.pubbar .logo img.lgd{width:40px}}
+
+/* ===== forgot password ===== */
+.forgot{display:block;text-align:right;font-size:12px;margin:-4px 4px 10px;color:#fff;text-decoration:none;opacity:.9}
+.forgot:hover{text-decoration:underline;opacity:1}
+.tmp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:4px;text-align:center;padding:14px;margin:0 0 14px;background:var(--g100);border-radius:12px;user-select:all}

@@ -1,7 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
-const logo = big => `<div class="logo${big ? ' big' : ''}">${set.logo ? `<img src="${esc(set.logo)}" alt="">` : '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 22c7-3 13-2 18 3v21c-5-5-11-6-18-3z" fill="currentColor"/><path d="M50 22c-7-3-13-2-18 3v21c5-5 11-6 18-3z" fill="currentColor" opacity=".65"/></svg>'}<span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
+const logo = big => `<div class="logo${big ? ' big' : ''}">${set.logo ? `<img src="${esc(set.logo)}" alt="">` : '<img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt="">'}<span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
   const o = { method: m, credentials: 'same-origin', headers: {} };
   if (b !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b); }
@@ -109,13 +109,14 @@ V.users = async () => {
 };
 
 /* ---------- site design images (logo, login background, banner) ---------- */
+const DEF = { logo: 'assets/images/logo.png', authbg: 'assets/images/login-background.jpg' };
 const DS = { logo: [1, 400], authbg: [2.5, 1600], banner: [3, 1200] };
 const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 const uploadImg = async blob => (await api('POST', 'upload', { data: await toURL(blob) })).url;
 const bn = () => set.banner ? `<div class="banner"><img src="${esc(set.banner)}" alt=""></div>` : '';
 V.design = async () => {
   const items = [['logo', 'Logo', 'Replaces the book icon everywhere (square).'], ['authbg', 'Sign-in / sign-up background', 'Photo behind the sign-in and sign-up pages (wide). Remove = back to the default photo.'], ['banner', 'Banner', 'Shown on the dashboard and public catalog (wide).']];
-  return titlebar('Site Design') + `<div class="designgrid">${items.map(([k, t, h]) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp" style="aspect-ratio:${DS[k][0]}">${set[k] || k === 'authbg' ? `<img src="${esc(set[k] || 'assets/images/login-background.jpg')}" alt="">` : '<span class="dim">No image</span>'}</div><div class="btns"><button class="btn sm" data-a="ds-pick" data-k="${k}">${ic('plus', 14)} Image</button><button class="btn sm grey" data-a="ds-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button class="btn sm grey" data-a="ds-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`).join('')}</div><input type="file" id="df" accept="image/*" hidden>`;
+  return titlebar('Site Design') + `<div class="designgrid">${items.map(([k, t, h]) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp" style="aspect-ratio:${DS[k][0]}">${set[k] || DEF[k] ? `<img src="${esc(set[k] || DEF[k])}" alt=""${!set[k] && k === 'logo' ? ' style="object-fit:contain;padding:14px"' : ''}>` : '<span class="dim">No image</span>'}</div><div class="btns"><button class="btn sm" data-a="ds-pick" data-k="${k}">${ic('plus', 14)} Image</button><button class="btn sm grey" data-a="ds-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button class="btn sm grey" data-a="ds-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`).join('')}</div><input type="file" id="df" accept="image/*" hidden>`;
 };
 
 /* ---------- pages / shell ---------- */

@@ -104,7 +104,7 @@ V.books = async () => {
 
 V.users = async () => {
   const us = cache.u = await api('GET', 'users');
-  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${esc(x.name)}${x.reset_requested ? ' ' + pill('bad', 'reset requested') : ''}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${x.id !== me.id ? `<button class="ico" data-a="reset" data-id="${x.id}" aria-label="Reset password">${ic('key', 18)}</button>` : ''}${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
+  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${esc(x.name)}${x.reset_requested ? ' ' + pill('bad', 'reset requested') : ''}${x.verified === false ? ' ' + pill('dim', 'unverified') : ''}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${x.id !== me.id ? `<button class="ico" data-a="reset" data-id="${x.id}" aria-label="Reset password">${ic('key', 18)}</button>` : ''}${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
   return titlebar('User Management', `<button class="btn" data-a="add">${ic('plus', 14)} Add User</button>` + search('Search by ID or name'))
     + tbl(`${th('ID')}${th('Name', 1)}${th('Student ID')}${th('Email')}${th('Role')}${th('Joined')}${th('Action')}`, cur(''));
 };
@@ -144,6 +144,15 @@ function auth(m) {
 async function render() {
   let [a, b] = R(); a = a || (me ? 'dashboard' : 'browse');
   const adm = me?.role === 'admin';
+  if (a === 'verify') { // link from the confirmation email
+    let m, bad; try { m = (await api('POST', 'verify', { token: b })).message; } catch (x) { m = x.message; bad = 1; }
+    go('/login'); setTimeout(() => flash(m, bad), 700); return;
+  }
+  if (a === 'reset') { // link from the password-reset email
+    if (!$('.authwrap')) auth('login'); $('.authwrap').dataset.mode = 'login';
+    D('dlg', 'Set New Password', 'key', `<form data-f="reset"><input type="hidden" name="token" value="${esc(b)}"><div class="fields"><input type="password" name="password" placeholder="New password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">SAVE PASSWORD</button></div></form>`);
+    return;
+  }
   if (['login', 'register'].includes(a) && me) return go('/dashboard');
   if (['dashboard', 'catalog'].includes(a) && !me || ['books', 'users', 'design'].includes(a) && !adm) return go(me ? '/dashboard' : '/login');
   if (!V[a] && a !== 'login' && a !== 'register') return go('/');
@@ -174,8 +183,9 @@ A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); me
 A.gear = (t, e, force) => D('dlg', 'Change Credentials', 'gear', (force ? '<p style="margin:0 0 12px;font-size:13px">Your password was reset. Please choose a new password.</p>' : '') + `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
 A.forgot = (t, e) => {
   e.preventDefault(); const em = $('.p-login input[name=email]')?.value || '';
-  D('dlg', 'Forgot Password', 'key', `<form data-f="forgot"><p style="margin:0 0 12px;font-size:13px">Enter your account email. The librarian will be notified and can give you a temporary password.</p><div class="fields"><input type="email" name="email" placeholder="Email" aria-label="Email" value="${esc(em)}" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">SEND REQUEST</button></div></form>`);
+  D('dlg', 'Forgot Password', 'key', `<form data-f="forgot"><p style="margin:0 0 12px;font-size:13px">${set.mail ? 'Enter your account email and we will send you a link to choose a new password.' : 'Enter your account email. The librarian will be notified and can give you a temporary password.'}</p><div class="fields"><input type="email" name="email" placeholder="Email" aria-label="Email" value="${esc(em)}" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">${set.mail ? 'SEND LINK' : 'SEND REQUEST'}</button></div></form>`);
 };
+A.resend = async (t, e) => { e.preventDefault(); const r = await api('POST', 'verify/resend', { email: $('.p-login input[name=email]')?.value || '' }); flash(r.message); };
 A.reset = t => { const x = cache.u.find(y => y.id == t.dataset.id); D('dlg', 'Reset Password', 'key', `<p>Create a temporary password for <b>${esc(x.name)}</b>? Their current password will stop working.</p><div class="single"><button class="btn" data-a="resetok" data-id="${x.id}">CREATE</button></div>`); };
 A.resetok = async t => {
   const r = await api('POST', 'users/' + t.dataset.id + '/reset'); $('#dlg').close();
@@ -227,9 +237,17 @@ A['ds-del'] = t => dsave(t.dataset.k, '');
 
 /* ---------- forms ---------- */
 const F = {};
-F.login = async d => { me = (await api('POST', 'login', d)).user; go('/dashboard'); if (me.must_change) setTimeout(() => A.gear(null, null, 1), 500); };
+F.login = async d => {
+  try { me = (await api('POST', 'login', d)).user; }
+  catch (x) {
+    flash(x.message, 1);
+    if (x.code === 403) { const l = document.createElement('a'); l.href = '#'; l.dataset.a = 'resend'; l.className = 'resend'; l.textContent = ' Send the link again'; $('.p-login .flash')?.append(l); }
+    return;
+  }
+  go('/dashboard'); if (me.must_change) setTimeout(() => A.gear(null, null, 1), 500); };
 F.register = async d => { const r = await api('POST', 'register', d); go('/login'); setTimeout(() => flash(r.message), 500); };
 F.forgot = async d => { const r = await api('POST', 'forgot', d); $('#dlg').close(); D('dlg', 'Request Sent', 'shield', `<p>${esc(r.message)}</p><div class="single"><button class="btn" data-close>OK</button></div>`); };
+F.reset = async d => { const r = await api('POST', 'reset', d); $('#dlg').close(); go('/login'); setTimeout(() => flash(r.message), 700); };
 F.pw = async d => { const r = await api('POST', 'password', d); if (me) me.must_change = false; $('#dlg').close(); flash(r.message); };
 F.book = async d => { const r = await api(d.id ? 'PUT' : 'POST', 'books' + (d.id ? '/' + d.id : ''), d); $('#dlg').close(); await render(); flash(r.message); };
 F.user = async d => { const r = await api(d.id ? 'PUT' : 'POST', 'users' + (d.id ? '/' + d.id : ''), d); $('#dlg').close(); await render(); flash(r.message); };

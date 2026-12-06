@@ -1,6 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+IC.key = '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>';
 const logo = big => `<div class="logo${big ? ' big' : ''}">${set.logo ? `<img src="${esc(set.logo)}" alt="">` : '<img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt="">'}<span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
   const o = { method: m, credentials: 'same-origin', headers: {} };
@@ -82,7 +83,7 @@ V.dashboard = async () => {
   const s = await api('GET', 'dashboard'), P = `<div class="col"><div class="card center" style="flex-direction:column;padding:34px 20px">${pie(s.out, s.back)}</div></div>`;
   if (me.role === 'admin') {
     const st = [['users', 'Total Student Base', s.students], ['books', 'Total Book Titles', s.titles], ['catalog', `Books On Loan (${s.overdue} overdue)`, s.out]];
-    return `<h1 class="sr">Dashboard</h1>${bn()}<div class="dash">${P}<div class="col">${st.map(([i, l, n]) => `<div class="stat"><span class="tile">${ic(i, 30)}</span><div><big>${String(n).padStart(4, '0')}</big><small>${l}</small></div></div>`).join('')}
+    return `<h1 class="sr">Dashboard</h1>${bn()}${s.resets ? `<a class="flash" href="#/users" style="display:block;text-decoration:none;margin-bottom:14px">${s.resets} password reset request${s.resets > 1 ? 's' : ''} waiting &mdash; open Users to handle ${s.resets > 1 ? 'them' : 'it'}.</a>` : ''}<div class="dash">${P}<div class="col">${st.map(([i, l, n]) => `<div class="stat"><span class="tile">${ic(i, 30)}</span><div><big>${String(n).padStart(4, '0')}</big><small>${l}</small></div></div>`).join('')}
 <div class="cols2"><div class="card list"><h2>Overdue Borrowers</h2>${s.late.map(r => row('user', r.name, `${esc(r.title)} &middot; due ${r.due_date}`)).join('') || '<p class="dim" style="text-align:center">No overdue books.</p>'}</div>
 <div class="card list"><h2>Librarians</h2>${s.admins.map(a => row('shield', a.name, `Admin ID : ${a.id} &middot; Active`)).join('')}</div></div></div></div>
 <h2 style="margin:26px 0 12px;font-size:16px">Recent activity</h2>`
@@ -103,7 +104,7 @@ V.books = async () => {
 
 V.users = async () => {
   const us = cache.u = await api('GET', 'users');
-  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${esc(x.name)}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
+  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${esc(x.name)}${x.reset_requested ? ' ' + pill('bad', 'reset requested') : ''}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${x.id !== me.id ? `<button class="ico" data-a="reset" data-id="${x.id}" aria-label="Reset password">${ic('key', 18)}</button>` : ''}${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
   return titlebar('User Management', `<button class="btn" data-a="add">${ic('plus', 14)} Add User</button>` + search('Search by ID or name'))
     + tbl(`${th('ID')}${th('Name', 1)}${th('Student ID')}${th('Email')}${th('Role')}${th('Joined')}${th('Action')}`, cur(''));
 };
@@ -133,7 +134,7 @@ function auth(m) {
   const L = m === 'login', f = (n, p, t = 'text', x = '') => `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`;
   $('#app').innerHTML = `<div class="authwrap" data-mode="${m}"${set.authbg ? ` style="--authbg:url('${esc(set.authbg)}')"` : ''}>
 <section class="pane authform p-login">${logo()}<h1>Welcome Back !!</h1><p class="lead">Please enter your credentials to log in</p>
-<form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
+<form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<a class="forgot" href="#" data-a="forgot">Forgot password?</a><button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
 <section class="pane authform p-reg">${logo()}<h1>Create Account</h1><p class="lead">Please fill in your details to sign up</p>
 <form data-f="register">${f('name', 'Full name', 'text', 'required')}${f('student_id', 'Student ID (optional)')}${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}${f('confirm', 'Confirm password', 'password', 'required')}<button class="btn wide">SIGN UP</button></form></section>
 <aside class="slider">${logo(1)}<div class="msgs"><div class="msg m-login"><p>New to our platform? Sign Up now.</p><a class="btn" href="#/register">SIGN UP</a></div><div class="msg m-reg"><p>Your premier digital library for borrowing and reading books.</p><a class="btn" href="#/login">SIGN IN</a></div></div></aside></div>`;
@@ -170,7 +171,18 @@ function tick() {
 /* ---------- actions (buttons) ---------- */
 const ent = () => R()[0], A = {};
 A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); me = null; go('/browse'); };
-A.gear = () => D('dlg', 'Change Credentials', 'gear', `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
+A.gear = (t, e, force) => D('dlg', 'Change Credentials', 'gear', (force ? '<p style="margin:0 0 12px;font-size:13px">Your password was reset. Please choose a new password.</p>' : '') + `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
+A.forgot = (t, e) => {
+  e.preventDefault(); const em = $('.p-login input[name=email]')?.value || '';
+  D('dlg', 'Forgot Password', 'key', `<form data-f="forgot"><p style="margin:0 0 12px;font-size:13px">Enter your account email. The librarian will be notified and can give you a temporary password.</p><div class="fields"><input type="email" name="email" placeholder="Email" aria-label="Email" value="${esc(em)}" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">SEND REQUEST</button></div></form>`);
+};
+A.reset = t => { const x = cache.u.find(y => y.id == t.dataset.id); D('dlg', 'Reset Password', 'key', `<p>Create a temporary password for <b>${esc(x.name)}</b>? Their current password will stop working.</p><div class="single"><button class="btn" data-a="resetok" data-id="${x.id}">CREATE</button></div>`); };
+A.resetok = async t => {
+  const r = await api('POST', 'users/' + t.dataset.id + '/reset'); $('#dlg').close();
+  D('dlg', 'Temporary Password', 'key', `<p style="margin:0 0 10px;font-size:13px">Give this to the user. They will be asked to choose a new password when they sign in.</p><div class="tmp">${esc(r.password)}</div><div class="acts"><button type="button" class="btn grey" data-close>CLOSE</button><button type="button" class="btn" data-a="copytmp" data-p="${esc(r.password)}">COPY</button></div>`);
+  render();
+};
+A.copytmp = async t => { try { await navigator.clipboard.writeText(t.dataset.p); flash('Copied.'); } catch { flash('Select the password and copy it.', 1); } };
 A.acquire = async () => {
   const ids = $$('.chk:checked').map(x => +x.value);
   if (!ids.length) return flash('Tick at least one book to acquire.', 1);
@@ -215,9 +227,10 @@ A['ds-del'] = t => dsave(t.dataset.k, '');
 
 /* ---------- forms ---------- */
 const F = {};
-F.login = async d => { me = (await api('POST', 'login', d)).user; go('/dashboard'); };
+F.login = async d => { me = (await api('POST', 'login', d)).user; go('/dashboard'); if (me.must_change) setTimeout(() => A.gear(null, null, 1), 500); };
 F.register = async d => { const r = await api('POST', 'register', d); go('/login'); setTimeout(() => flash(r.message), 500); };
-F.pw = async d => { const r = await api('POST', 'password', d); $('#dlg').close(); flash(r.message); };
+F.forgot = async d => { const r = await api('POST', 'forgot', d); $('#dlg').close(); D('dlg', 'Request Sent', 'shield', `<p>${esc(r.message)}</p><div class="single"><button class="btn" data-close>OK</button></div>`); };
+F.pw = async d => { const r = await api('POST', 'password', d); if (me) me.must_change = false; $('#dlg').close(); flash(r.message); };
 F.book = async d => { const r = await api(d.id ? 'PUT' : 'POST', 'books' + (d.id ? '/' + d.id : ''), d); $('#dlg').close(); await render(); flash(r.message); };
 F.user = async d => { const r = await api(d.id ? 'PUT' : 'POST', 'users' + (d.id ? '/' + d.id : ''), d); $('#dlg').close(); await render(); flash(r.message); };
 
@@ -244,4 +257,4 @@ addEventListener('scroll', () => {
   b.classList.toggle('nav-hide', y > lastY && y > 80); lastY = y;
 }, { passive: true });
 setInterval(tick, 15000);
-api('GET', 'me').then(r => { me = r.user; set = r.settings || {}; render(); }).catch(() => { $('#app').innerHTML = '<p style="padding:30px">Cannot reach the server. Please try again in a moment.</p>'; });
+api('GET', 'me').then(r => { me = r.user; set = r.settings || {}; render(); if (me?.must_change) setTimeout(() => A.gear(null, null, 1), 700); }).catch(() => { $('#app').innerHTML = '<p style="padding:30px">Cannot reach the server. Please try again in a moment.</p>'; });

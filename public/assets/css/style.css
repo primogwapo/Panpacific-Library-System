@@ -283,3 +283,43 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
 .authform a.forgot{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.5)}
 
 .flash a.resend{color:inherit;text-decoration:underline;font-weight:600}
+
+
+/* ===== glass / emerald dashboard look (all devices) ===== */
+body.shell{background:#0b3d24}
+body.shell::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 600px at 0% 0%,rgba(46,160,103,.55),transparent 60%),radial-gradient(800px 600px at 100% 100%,rgba(20,90,53,.85),transparent 60%),linear-gradient(160deg,#0f5132 0%,#0b3d24 50%,#062a19 100%)}
+.wrap{margin:8px;background:#fff;border-radius:22px;min-height:calc(100vh - 16px);min-height:calc(100dvh - 16px);overflow:clip}
+@media (min-width:761px){.wrap{margin:12px;border-radius:26px;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}}
+main{background:radial-gradient(800px 380px at 100% 0%,rgba(35,144,79,.09),transparent 70%),#fff}
+.card,.stat,.bigcard,.tablecard{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(238,246,241,.88));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(11,61,36,.08);box-shadow:0 10px 30px rgba(11,61,36,.07);border-radius:20px}
+@media (hover:hover){
+  .stat,.bigcard,.card:not(.tablecard){transition:transform .25s,box-shadow .25s}
+  .stat:hover,.bigcard:hover,.card:not(.tablecard):hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(11,61,36,.15)}
+}
+@media (prefers-reduced-motion:reduce){.stat:hover,.bigcard:hover,.card:hover{transform:none}}
+body.shell .btn:not(.grey):not(.ghost),dialog .btn:not(.grey):not(.ghost){background:linear-gradient(180deg,#23904f,#0b5a35);border-color:#0b5a35;box-shadow:0 8px 18px rgba(11,90,53,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+dialog{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+dialog::backdrop{background:rgba(6,42,25,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.hello h2{margin:0;font-size:22px;color:var(--g900)}
+.hello p{margin:2px 0 18px;color:var(--mut);font-size:13px}
+
+/* ===== laptop / desktop: frosted-glass sidebar with a curved active tab that melts into the white panel ===== */
+@media (min-width:761px) and (pointer:fine), (min-width:1367px){
+  body.shell{background:#0b3d24}
+  .wrap{margin:14px 14px 14px 0;min-height:calc(100vh - 28px);min-height:calc(100dvh - 28px);border-radius:28px}
+  .side{background:transparent;padding:20px 0 calc(18px + env(safe-area-inset-bottom))}
+  .side .brand{padding:0 12px 18px}
+  .side nav a,.side .out{position:relative;display:flex;align-items:center;gap:12px;margin-left:12px;margin-right:20px;margin-bottom:8px;padding:12px 14px;border-radius:14px;
+    color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+  .side .out{margin-top:auto}
+  .side nav a:hover,.side .out:hover{background:rgba(255,255,255,.17);transform:translateX(2px)}
+  .side nav a.on{background:#fff;color:var(--g900);border-color:#fff;border-radius:16px 0 0 16px;margin-right:0;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none}
+  .side nav a.on::before,.side nav a.on::after{content:"";position:absolute;right:0;width:16px;height:16px;pointer-events:none}
+  .side nav a.on::before{top:-16px;background:radial-gradient(circle at 0 0,transparent 16px,#fff 16.5px)}
+  .side nav a.on::after{bottom:-16px;background:radial-gradient(circle at 0 100%,transparent 16px,#fff 16.5px)}
+}
+@media (min-width:761px) and (max-width:1024px) and (pointer:fine){
+  .side nav a,.side .out{justify-content:center;padding:12px 0;margin-left:10px;margin-right:18px}
+}

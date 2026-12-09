@@ -83,14 +83,14 @@ V.dashboard = async () => {
   const s = await api('GET', 'dashboard'), P = `<div class="col"><div class="card center" style="flex-direction:column;padding:34px 20px">${pie(s.out, s.back)}</div></div>`;
   if (me.role === 'admin') {
     const st = [['users', 'Total Student Base', s.students], ['books', 'Total Book Titles', s.titles], ['catalog', `Books On Loan (${s.overdue} overdue)`, s.out]];
-    return `<h1 class="sr">Dashboard</h1>${bn()}${s.resets ? `<a class="flash" href="#/users" style="display:block;text-decoration:none;margin-bottom:14px">${s.resets} password reset request${s.resets > 1 ? 's' : ''} waiting &mdash; open Users to handle ${s.resets > 1 ? 'them' : 'it'}.</a>` : ''}<div class="dash">${P}<div class="col">${st.map(([i, l, n]) => `<div class="stat"><span class="tile">${ic(i, 30)}</span><div><big>${String(n).padStart(4, '0')}</big><small>${l}</small></div></div>`).join('')}
+    return `<h1 class="sr">Dashboard</h1>${bn()}${hello()}${s.resets ? `<a class="flash" href="#/users" style="display:block;text-decoration:none;margin-bottom:14px">${s.resets} password reset request${s.resets > 1 ? 's' : ''} waiting &mdash; open Users to handle ${s.resets > 1 ? 'them' : 'it'}.</a>` : ''}<div class="dash">${P}<div class="col">${st.map(([i, l, n]) => `<div class="stat"><span class="tile">${ic(i, 30)}</span><div><big>${String(n).padStart(4, '0')}</big><small>${l}</small></div></div>`).join('')}
 <div class="cols2"><div class="card list"><h2>Overdue Borrowers</h2>${s.late.map(r => row('user', r.name, `${esc(r.title)} &middot; due ${r.due_date}`)).join('') || '<p class="dim" style="text-align:center">No overdue books.</p>'}</div>
 <div class="card list"><h2>Librarians</h2>${s.admins.map(a => row('shield', a.name, `Admin ID : ${a.id} &middot; Active`)).join('')}</div></div></div></div>
 <h2 style="margin:26px 0 12px;font-size:16px">Recent activity</h2>`
       + tbl(`${th('Book', 1)}${th('Member')}${th('Borrowed')}${th('Due')}${th('Status')}`, s.recent.map(r => `<tr><td class="l">${thumb(r)}${esc(r.title)}</td><td data-l="Member">${esc(r.name)}</td><td data-l="Borrowed">${d10(r.borrowed_at)}</td><td data-l="Due">${r.due_date}</td><td data-l="Status">${stPill(r)}</td></tr>`).join('') || empty(5, 'No loans yet.'));
   }
   const big = (h, i, b, sm) => `<a class="bigcard" href="${h}"><span class="tile">${ic(i)}</span><div><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div></a>`;
-  return `<h1 class="sr">Dashboard</h1>${bn()}<div class="dash"><div class="col"><div class="cols2">${big('#/catalog/borrowed', 'books', 'Your Borrowed<br>Book List', `${s.out}/${MAX} on loan`)}${big('#/catalog/returned', 'return', 'Your Returned<br>Book List', `${s.back} returned`)}</div>
+  return `<h1 class="sr">Dashboard</h1>${bn()}${hello()}<div class="dash"><div class="col"><div class="cols2">${big('#/catalog/borrowed', 'books', 'Your Borrowed<br>Book List', `${s.out}/${MAX} on loan`)}${big('#/catalog/returned', 'return', 'Your Returned<br>Book List', `${s.back} returned`)}</div>
 <div class="cols2">${big('#/browse', 'pointer', "Let's browse available book inventory")}<div class="center">${logo(1)}</div></div>
 <div class="quote">&ldquo;Embarking on the journey of reading fosters personal growth, nurturing a path towards excellence and the refinement of character.&rdquo;<small>~ Panpacific University Library Team</small></div></div>${P}</div>`;
 };
@@ -114,6 +114,10 @@ const DEF = { logo: 'assets/images/logo.png', authbg: 'assets/images/login-backg
 const DS = { logo: [1, 400], authbg: [2.5, 1600], banner: [3, 1200] };
 const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 const uploadImg = async blob => (await api('POST', 'upload', { data: await toURL(blob) })).url;
+const hello = () => {
+  const h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return `<div class="hello"><h2>${g}, ${esc(me.name.split(' ')[0])}</h2><p>${me.role === 'admin' ? "Here's what's happening in the library today." : 'Here are your books and loans.'}</p></div>`;
+};
 const bn = () => set.banner ? `<div class="banner"><img src="${esc(set.banner)}" alt=""></div>` : '';
 V.design = async () => {
   const items = [['logo', 'Logo', 'Replaces the book icon everywhere (square).'], ['authbg', 'Sign-in / sign-up background', 'Photo behind the sign-in and sign-up pages (wide). Remove = back to the default photo.'], ['banner', 'Banner', 'Shown on the dashboard and public catalog (wide).']];

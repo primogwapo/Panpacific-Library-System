@@ -57,14 +57,14 @@ async function route(m, P, q, b, d, u, res, req) {
     return mailSafe(x.email, 'Confirm your email - Panpacific University Library', emailHtml(siteUrl(req), 'Confirm your email', `Hi ${he(x.name)}, thanks for creating a library account. Please confirm that this email address is yours.`, 'Confirm my email', link, 'This link works for 24 hours. If you did not create this account, you can ignore this email.'), `Hi ${x.name}, confirm your email for the Panpacific University Library: ${link}`); };
   const [a, i = ''] = P, iid = /^\d+$/.test(i) ? +i : 0, str = v => String(v ?? '').trim();
   const nid = l => Math.max(0, ...l.map(x => x.id)) + 1, find = (l, id) => l.find(x => x.id === id), active = r => !r.returned_at;
-  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change });
+  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change, avatar: x.avatar || '', banner: x.banner || '', bg: x.bg || '' });
   const need = role => { if (!u) throw new Err(401, 'Please sign in.'); if (role && u.role !== role) throw new Err(403, 'Not allowed.'); };
   const loan = r => {
     const k = find(B, r.book_id) || {}, w = find(U, r.user_id) || {};
     return { ...r, title: k.title, author: k.author, category: k.category, language: k.language, cover: k.cover, name: w.name, state: r.returned_at ? 'returned' : r.due_date < today ? 'overdue' : 'on loan' };
   };
   const drop = async url => { // delete an image no longer used anywhere
-    if (url && IMG_URL.test(url) && !B.some(x => x.cover === url) && !Object.values(S).includes(url)) await redis.del('img:' + url.slice(9));
+    if (url && IMG_URL.test(url) && !B.some(x => x.cover === url) && !Object.values(S).includes(url) && !U.some(x => x.avatar === url || x.banner === url || x.bg === url)) await redis.del('img:' + url.slice(9));
   };
   const book = (b, id = 0) => {
     const t = str(b.title), au = str(b.author), isbn = str(b.isbn) || null, cv = str(b.cover);
@@ -209,18 +209,67 @@ async function route(m, P, q, b, d, u, res, req) {
   }
 
   if (a === 'dashboard' && m === 'GET') {
-    need(); const mine = L.filter(r => u.role === 'admin' || r.user_id === u.id);
-    const o = { out: mine.filter(active).length, back: mine.filter(r => !active(r)).length };
-    if (u.role === 'admin') {
-      const od = L.filter(r => active(r) && r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date));
-      Object.assign(o, { resets: U.filter(x => x.reset_requested).length, students: U.filter(x => x.role === 'student').length, titles: B.length, overdue: od.length, late: od.slice(0, 5).map(loan),
-        admins: U.filter(x => x.role === 'admin').slice(0, 4).map(pub), recent: [...L].sort((x, y) => y.id - x.id).slice(0, 8).map(loan) });
+    need(); const adm = u.role === 'admin', mine = L.filter(r => adm || r.user_id === u.id), DAY = 864e5, now = Date.now();
+    const dk = ms => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10), D = Array.from({ length: 30 }, (_, k) => dk(now - (29 - k) * DAY)), W = D.slice(-7);
+    const dayOf = v => String(v || '').slice(0, 10), per = (arr, f) => D.map(d => arr.filter(r => r[f] && dayOf(r[f]) === d).length);
+    const live = (d, od) => mine.filter(r => dayOf(r.borrowed_at) <= d && (!r.returned_at || dayOf(r.returned_at) > d) && (!od || r.due_date < d)).length;
+    const cum = (arr, f) => W.map(d => arr.filter(r => r[f] && dayOf(r[f]) <= d).length), wk = arr => arr.slice(-7).reduce((x, y) => x + y, 0);
+    const act = mine.filter(active), od = act.filter(r => r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date));
+    const soon = act.filter(r => r.due_date >= today && r.due_date <= dk(now + 3 * DAY)), plural = (n, w) => `${n} ${n === 1 ? w : w === 'copy' ? 'copies' : w + 's'}`;
+    let cards, donut, list;
+    if (adm) {
+      const studs = U.filter(x => x.role === 'student'), copies = B.reduce((n, k) => n + k.copies, 0);
+      cards = [
+        { key: 'students', icon: 'users', label: 'Total Student Base', value: studs.length, sub: `+${wk(per(studs, 'created_at'))} this week`, series: cum(studs, 'created_at') },
+        { key: 'titles', icon: 'books', label: 'Total Book Titles', value: B.length, sub: `+${wk(per(B, 'created_at'))} this week`, series: cum(B, 'created_at') },
+        { key: 'loan', icon: 'catalog', label: 'Books On Loan', value: act.length, sub: `${od.length} overdue`, tone: od.length ? 'bad' : 'ok', series: W.map(d => live(d)) },
+        { key: 'overdue', icon: 'alert', label: 'Overdue Borrowers', value: new Set(od.map(r => r.user_id)).size, sub: plural(od.length, 'book'), tone: od.length ? 'bad' : 'ok', series: W.map(d => live(d, 1)) },
+      ];
+      donut = { title: 'Collection on loan', sub: 'Share of all copies currently borrowed', pct: copies ? Math.round(act.length / copies * 100) : 0, caption: 'of copies on loan',
+        legend: [{ key: 'loan', label: 'On loan', value: act.length - od.length }, { key: 'overdue', label: 'Overdue', value: od.length }, { key: 'free', label: 'Available', value: Math.max(0, copies - act.length) }],
+        note: od.length ? `${plural(od.length, 'copy')} overdue - follow up with borrowers` : 'No overdue copies', link: '#/catalog/borrowed', linkText: 'View loans' };
+      list = { title: 'Overdue Borrowers', empty: 'No overdue books.', items: od.slice(0, 5).map(r => { const l = loan(r); return { title: l.name, sub: `${l.title} - due ${l.due_date}`, state: 'overdue' }; }) };
+    } else {
+      cards = [
+        { key: 'borrowed', icon: 'books', label: 'Books Borrowed', value: `${act.length}/${MAX_LOANS}`, sub: `${Math.max(0, MAX_LOANS - act.length)} slots left`, series: W.map(d => live(d)) },
+        { key: 'returned', icon: 'return', label: 'Books Returned', value: mine.length - act.length, sub: `+${wk(per(mine, 'returned_at'))} this week`, series: cum(mine, 'returned_at') },
+        { key: 'soon', icon: 'clock', label: 'Due Soon', value: soon.length, sub: 'next 3 days', series: W.map(d => { const to = dk(Date.parse(d) + 3 * DAY); return mine.filter(r => dayOf(r.borrowed_at) <= d && (!r.returned_at || dayOf(r.returned_at) > d) && r.due_date >= d && r.due_date <= to).length; }) },
+        { key: 'overdue', icon: 'alert', label: 'Overdue', value: od.length, sub: od.length ? 'please return' : 'all clear', tone: od.length ? 'bad' : 'ok', series: W.map(d => live(d, 1)) },
+      ];
+      donut = { title: 'Borrowing limit', sub: `You can hold ${MAX_LOANS} books at a time`, pct: Math.min(100, Math.round(act.length / MAX_LOANS * 100)), caption: 'of your limit used',
+        legend: [{ key: 'loan', label: 'Borrowed', value: Math.max(0, act.length - od.length) }, { key: 'overdue', label: 'Overdue', value: od.length }, { key: 'free', label: 'Slots left', value: Math.max(0, MAX_LOANS - act.length) }],
+        note: od.length ? `${plural(od.length, 'book')} overdue - please return soon` : `${Math.max(0, MAX_LOANS - act.length)} of ${MAX_LOANS} slots available`, link: '#/browse', linkText: 'Browse books' };
+      list = { title: 'Due Soon', empty: 'Nothing due soon.', items: [...act].sort((x, y) => x.due_date.localeCompare(y.due_date)).slice(0, 5).map(r => { const l = loan(r); return { title: l.title, sub: `due ${l.due_date}`, state: l.state }; }) };
     }
-    return o;
+    return { role: u.role, cards, donut, list, chart: { labels: D, borrowed: per(mine, 'borrowed_at'), returned: per(mine, 'returned_at') },
+      recent: [...mine].sort((x, y) => y.id - x.id).slice(0, 8).map(loan),
+      events: act.map(r => { const l = loan(r); return { date: r.due_date, title: l.title, name: l.name, state: l.state }; }),
+      resets: adm ? U.filter(x => x.reset_requested).length : 0 };
+  }
+
+  if (a === 'notifications' && m === 'GET') {
+    need(); const adm = u.role === 'admin', act = L.filter(r => active(r) && (adm || r.user_id === u.id)), soonTo = ts(3).slice(0, 10), items = [];
+    act.filter(r => r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
+      items.push({ type: 'overdue', text: adm ? `${l.name} has not returned "${l.title}"` : `"${l.title}" is overdue`, date: 'Due ' + l.due_date, href: adm ? '#/catalog/overdue' : '#/catalog/borrowed' }); });
+    act.filter(r => r.due_date >= today && r.due_date <= soonTo).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
+      items.push({ type: 'due', text: adm ? `${l.name}: "${l.title}" is due soon` : `"${l.title}" is due soon`, date: 'Due ' + l.due_date, href: '#/catalog/borrowed' }); });
+    if (adm) U.filter(x => x.reset_requested).forEach(x => items.push({ type: 'reset', text: `${x.name} asked for a password reset`, date: String(x.reset_requested).slice(0, 10), href: '#/users' }));
+    return { items: items.slice(0, 30), count: items.length };
+  }
+
+  if (a === 'profile' && m === 'PUT') { // own name, photo, banner, background
+    need();
+    if ('name' in b) { const n = str(b.name); if (!n || n.length > 80) throw new Err(400, 'Enter a name (up to 80 characters).'); u.name = n; }
+    for (const k of ['avatar', 'banner', 'bg']) if (k in b) {
+      const v = str(b[k]); if (v && !IMG_URL.test(v)) throw new Err(400, 'Invalid image.');
+      const old = u[k]; u[k] = v; await drop(old);
+    }
+    return { user: pub(u), message: 'Profile updated.' };
   }
 
   if (a === 'upload' && m === 'POST') { // edited image sent as a data URL (book covers + site design)
-    need('admin');
+    const own = ['avatar', 'banner', 'bg'].includes(str(b.kind)); need(own ? undefined : 'admin'); // profile images: any signed-in user
+    if (own) { const day = ts().slice(0, 10); u.up = u.up && u.up.d === day ? u.up : { d: day, n: 0 }; if (++u.up.n > 20) throw new Err(429, 'Too many uploads today. Try again tomorrow.'); }
     const mt = /^data:image\/[\w+.-]+;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || '')); if (!mt) throw new Err(400, 'Please upload an image.');
     const buf = Buffer.from(mt[1], 'base64');
     if (buf.length > MAX_IMG) throw new Err(413, 'Image is too large. Zoom out or choose a smaller picture.');

@@ -7,7 +7,7 @@ IC.chevL = '<path d="m15 18-6-6 6-6"/>'; IC.chevR = '<path d="m9 18 6-6-6-6"/>';
 IC.clock = '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';
 IC.alert = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>';
 IC.key = '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>';
-const logo = big => `<div class="logo${big ? ' big' : ''}">${set.logo ? `<img src="${esc(set.logo)}" alt="">` : '<img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt="">'}<span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
+const logo = big => `<div class="logo${big ? ' big' : ''}"><img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt=""><span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
   const o = { method: m, credentials: 'same-origin', headers: {} };
   if (b !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b); }
@@ -70,7 +70,7 @@ const V = {};
 V.browse = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => a.title.localeCompare(b.title)), inn = !!me;
   cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(b => `<tr><td data-l="ID">${b.id}</td><td class="l">${thumb(b)}${esc(b.title)}</td><td data-l="Author">${esc(b.author)}</td><td data-l="Type">${esc(b.category)}</td><td data-l="Language">${esc(b.language)}</td><td data-l="Availability">${avail(b)}</td>${inn ? `<td data-l="Add to Cart">${b.available > 0 ? `<input type="checkbox" class="chk" value="${b.id}" aria-label="Add ${esc(b.title)} to cart">` : ''}</td>` : ''}</tr>`).join('') || empty(inn ? 7 : 6, 'No books found.');
-  return (inn ? '' : `<div class="hero"${set.banner ? ` style="background:linear-gradient(rgba(11,61,36,.72),rgba(11,61,36,.72)),url('${esc(set.banner)}') center/cover"` : ''}><h2>${SITE}</h2><p>Search the catalog. Sign in to borrow books.</p></div>`)
+  return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Search the catalog. Sign in to borrow books.</p></div>`)
     + titlebar(inn ? 'Library Books' : 'Library catalog', (inn ? `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire</button>` : '') + search('Search by ID or title'))
     + band(tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('Type')}${th('Language')}${th('Availability')}${inn ? th('Add to Cart') : ''}`, cur('')));
 };
@@ -182,25 +182,18 @@ V.users = async () => {
     + tbl(`${th('ID')}${th('Name', 1)}${th('Student ID')}${th('Email')}${th('Role')}${th('Joined')}${th('Action')}`, cur(''));
 };
 
-/* ---------- site design images (logo, login background, banner) ---------- */
-const DEF = { logo: 'assets/images/logo.png', authbg: 'assets/images/login-background.jpg' };
-const DS = { logo: [1, 400], authbg: [2.5, 1600], banner: [3, 1200] };
+/* ---------- image upload helpers ---------- */
 const toURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 const uploadImg = async (blob, kind) => (await api('POST', 'upload', { data: await toURL(blob), kind })).url;
 const hello = () => {
   const h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening', adm = me.role === 'admin';
   return `<div class="hello"><div><small class="kick">OVERVIEW</small><h2>${g}, ${esc(me.name.split(' ')[0])}</h2><p>${adm ? "Here's what's happening in the library today." : 'Here are your books and loans.'}</p></div>${adm ? `<a class="btn" href="#/books">${ic('plus', 14)} Add Book</a>` : `<a class="btn" href="#/browse">${ic('books', 14)} Browse Books</a>`}</div>`;
 };
-const bn = () => { const u = me?.banner || set.banner; return u ? `<div class="banner"><img src="${esc(u)}" alt=""></div>` : ''; };
-V.design = async () => {
-  const items = [['logo', 'Logo', 'Replaces the book icon everywhere (square).'], ['authbg', 'Sign-in / sign-up background', 'Photo behind the sign-in and sign-up pages (wide). Remove = back to the default photo.'], ['banner', 'Banner', 'Shown on the dashboard and public catalog (wide).']];
-  return titlebar('Site Design') + `<div class="designgrid">${items.map(([k, t, h]) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp" style="aspect-ratio:${DS[k][0]}">${set[k] || DEF[k] ? `<img src="${esc(set[k] || DEF[k])}" alt=""${!set[k] && k === 'logo' ? ' style="object-fit:contain;padding:14px"' : ''}>` : '<span class="dim">No image</span>'}</div><div class="btns"><button class="btn sm" data-a="ds-pick" data-k="${k}">${ic('plus', 14)} Image</button><button class="btn sm grey" data-a="ds-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button class="btn sm grey" data-a="ds-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`).join('')}</div><input type="file" id="df" accept="image/*" hidden>`;
-};
-
+const bn = () => { const u = me?.banner; return u ? `<div class="banner"><img src="${esc(u)}" alt=""></div>` : ''; };
 /* ---------- pages / shell ---------- */
 function shell(inner) {
   const adm = me.role === 'admin', a = R()[0] || 'dashboard';
-  const nav = [['dashboard', 'dashboard', 'Dashboard'], ['catalog', 'catalog', 'Catalog'], ...(adm ? [['books', 'books', 'Books'], ['users', 'users', 'Users'], ['design', 'gear', 'Design']] : [['browse', 'books', 'Books']]), ['profile', 'user', 'Profile']];
+  const nav = [['dashboard', 'dashboard', 'Dashboard'], ['catalog', 'catalog', 'Catalog'], ...(adm ? [['books', 'books', 'Books'], ['users', 'users', 'Users']] : [['browse', 'books', 'Books']]), ['profile', 'user', 'Profile']];
   return `<aside class="side"><a class="brand" href="#/dashboard">${logo()}</a><nav><i class="ind"></i>${nav.map(([h, i, l]) => `<a href="#/${h}"${h === a ? ' class="on"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}</nav><a class="out" href="#/browse" data-a="logout">${ic('logout')}<span>Log Out</span></a></aside>
 <div class="wrap"><header class="top"><div class="datechip">${ic('calendar', 16)}<span id="hdate"></span></div>
 <div class="gs">${ic('search', 16)}<input id="gs" placeholder="Search books${adm ? ' or members' : ''}..." aria-label="Search" autocomplete="off"><kbd>/</kbd><div id="gsr" class="gsr" hidden></div></div>
@@ -211,7 +204,7 @@ function shell(inner) {
 function auth(m) {
   document.body.className = 'auth';
   const L = m === 'login', f = (n, p, t = 'text', x = '') => `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`;
-  $('#app').innerHTML = `<div class="authwrap" data-mode="${m}"${set.authbg ? ` style="--authbg:url('${esc(set.authbg)}')"` : ''}>
+  $('#app').innerHTML = `<div class="authwrap" data-mode="${m}">
 <section class="pane authform p-login">${logo()}<h1>Welcome Back !!</h1><p class="lead">Please enter your credentials to log in</p>
 <form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<a class="forgot" href="#" data-a="forgot">Forgot password?</a><button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
 <section class="pane authform p-reg">${logo()}<h1>Create Account</h1><p class="lead">Please fill in your details to sign up</p>
@@ -233,7 +226,7 @@ async function render() {
     return;
   }
   if (['login', 'register'].includes(a) && me) return go('/dashboard');
-  if (['dashboard', 'catalog', 'profile'].includes(a) && !me || ['books', 'users', 'design'].includes(a) && !adm) return go(me ? '/dashboard' : '/login');
+  if (['dashboard', 'catalog', 'profile'].includes(a) && !me || ['books', 'users'].includes(a) && !adm) return go(me ? '/dashboard' : '/login');
   if (!V[a] && a !== 'login' && a !== 'register') return go('/');
   if (a === 'login' || a === 'register') {
     const w = $('.authwrap');
@@ -249,7 +242,7 @@ async function render() {
   if (my !== rid) return;
   if (soft && $('main')) { const m = $('main'); m.innerHTML = `<div id="fl"></div>${html}`; m.classList.remove('loading', 'page-in'); void m.offsetWidth; m.classList.add('page-in'); }
   else $('#app').innerHTML = me ? shell(html) : `<header class="pubbar"><a class="brand" href="#/browse">${logo()}</a><div><a href="#/login" class="btn">Sign in</a><a href="#/register" class="btn ghost">Sign up</a></div></header><main class="pubmain">${html}</main><footer class="pubfoot">&copy; 2026 Panpacific University. All rights reserved</footer>`;
-  document.title = ({ browse: 'Books', dashboard: 'Dashboard', catalog: 'Catalog', books: 'Manage books', users: 'Manage users', design: 'Site design', profile: 'Profile' }[a]) + ' | ' + SITE;
+  document.title = ({ browse: 'Books', dashboard: 'Dashboard', catalog: 'Catalog', books: 'Manage books', users: 'Manage users', profile: 'Profile' }[a]) + ' | ' + SITE;
   const q = $('#q'); if (q) q.oninput = () => { $('#tb').innerHTML = cur(q.value); };
   if (pendingQ && q) { q.value = pendingQ; q.oninput(); } pendingQ = '';
   if (['books', 'users'].includes(a)) sdata = null;
@@ -325,16 +318,6 @@ A['cv-pick'] = () => $('#cf').click();
 A['cv-edit'] = () => { const u = $('#dlg form').cover.value; u ? coverFrom(u) : $('#cf').click(); };
 A['cv-del'] = () => setCov('');
 
-/* site design: pick -> edit -> upload -> save setting */
-let dk = '';
-const dsave = async (k, url) => { set = (await api('PUT', 'settings', { [k]: url })).settings; await render(); flash('Design updated.'); };
-async function dsFrom(k, src) {
-  const blob = await editImage(src, DS[k][0], DS[k][1]); if (!blob) return;
-  try { await dsave(k, await uploadImg(blob)); } catch (x) { flash(x.message, 1); }
-}
-A['ds-pick'] = t => { dk = t.dataset.k; $('#df').click(); };
-A['ds-edit'] = t => { const k = t.dataset.k; if (set[k]) dsFrom(k, set[k]); else { dk = k; $('#df').click(); } };
-A['ds-del'] = t => dsave(t.dataset.k, '');
 
 /* ---------- forms ---------- */
 const F = {};
@@ -409,7 +392,6 @@ document.addEventListener('submit', async e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'pf' && e.target.files[0]) { prFrom(pk, URL.createObjectURL(e.target.files[0])); e.target.value = ''; }
-  if (e.target.id === 'df' && e.target.files[0]) { dsFrom(dk, URL.createObjectURL(e.target.files[0])); e.target.value = ''; }
   if (e.target.id === 'cf' && e.target.files[0]) { coverFrom(URL.createObjectURL(e.target.files[0])); e.target.value = ''; }
 });
 addEventListener('hashchange', render);

@@ -139,16 +139,6 @@ async function route(m, P, q, b, d, u, res, req) {
     u.password = hp(n); delete u.must_change; return { message: 'Password changed.' };
   }
 
-  if (a === 'settings') { // logo / login background / banner images
-    if (m === 'GET') return { settings: SV() };
-    need('admin');
-    for (const k of ['logo', 'authbg', 'banner']) if (k in b) {
-      const v = str(b[k]); if (v && !IMG_URL.test(v)) throw new Err(400, 'Invalid image.');
-      const old = S[k]; S[k] = v; await drop(old);
-    }
-    return { settings: SV() };
-  }
-
   if (a === 'books') {
     if (m === 'GET') return B;
     need('admin');

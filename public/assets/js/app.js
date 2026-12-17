@@ -6,6 +6,16 @@ IC.calendar = '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4
 IC.chevL = '<path d="m15 18-6-6 6-6"/>'; IC.chevR = '<path d="m9 18 6-6-6-6"/>';
 IC.clock = '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>';
 IC.alert = '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>';
+IC.sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41"/>';
+IC.moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+IC.monitor = '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>';
+IC.image = '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>';
+IC.camera = '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>';
+IC.check = '<path d="M20 6 9 17l-5-5"/>';
+IC.mail = '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>';
+IC.lock = '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+IC.download = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>';
+IC.sliders = '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>';
 IC.key = '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>';
 const logo = big => `<div class="logo${big ? ' big' : ''}"><img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt=""><span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
@@ -17,6 +27,9 @@ const api = async (m, u, b) => {
 };
 
 const MAX = 3, DAYS = 7, SITE = 'Panpacific University Library';
+const themePref = () => { try { return localStorage.getItem('theme') || 'system'; } catch { return 'system'; } };
+function applyDark() { const p = themePref(); document.documentElement.classList.toggle('dark', p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)); }
+applyDark(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyDark);
 let me = null, cur = null, cache = {}, set = {};
 const R = () => (location.hash.slice(2) || '').split('/');
 const go = h => location.hash === '#' + h ? render() : (location.hash = h);
@@ -109,7 +122,7 @@ function drawChart() {
   const names = chartSt.series === 'borrowed' ? ['Borrowed', 'Returned'] : ['Returned', 'Borrowed'];
   const W = 640, H = 250, L = 34, R = 14, T = 14, B = 28, mx = Math.max(4, ...main, ...other), step = niceStep(mx / 4), top = Math.ceil(mx / step) * step;
   const x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - v / top);
-  let grid = ''; for (let v = 0; v <= top; v += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ece6"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  let grid = ''; for (let v = 0; v <= top; v += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   const every = Math.ceil(n / 6); let xl = ''; lab.forEach((d, i) => { if ((n - 1 - i) % every === 0) xl += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${fmtD(d)}</text>`; });
   const P = main.map((v, i) => [x(i), y(v)]), Q = other.map((v, i) => [x(i), y(v)]), line = smooth(P);
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="areac" role="img" aria-label="Borrowing activity chart"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23904f" stop-opacity=".28"/><stop offset="1" stop-color="#23904f" stop-opacity="0"/></linearGradient></defs>${grid}${xl}
@@ -126,7 +139,7 @@ function drawChart() {
   svg.onpointermove = svg.onpointerdown = move; svg.onpointerleave = () => { hv.style.display = 'none'; tip.hidden = true; };
 }
 function gauge(d) {
-  const tot = d.legend.reduce((n, x) => n + x.value, 0) || 1, len = Math.PI * 80, col = { loan: '#0b5a35', overdue: '#e08a2e', free: '#cfe6d8' }, arc = 'M20,100 A80,80 0 0 1 180,100';
+  const tot = d.legend.reduce((n, x) => n + x.value, 0) || 1, len = Math.PI * 80, col = { loan: '#0b5a35', overdue: '#e08a2e', free: 'var(--g200)' }, arc = 'M20,100 A80,80 0 0 1 180,100';
   let off = 0, segs = '';
   d.legend.filter(x => x.key !== 'free').forEach(x => { const f = x.value / tot * len; if (f > 0) segs += `<path d="${arc}" fill="none" stroke="${col[x.key]}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${Math.max(f - 16, .1)} ${len}" stroke-dashoffset="${-(off + 8)}"/>`; off += f; });
   return `<svg viewBox="0 0 200 112" class="gauge" role="img" aria-label="${d.pct}% ${esc(d.caption)}"><path d="${arc}" fill="none" stroke="${col.free}" stroke-width="16" stroke-linecap="round" opacity=".55"/>${segs}<text x="100" y="88" text-anchor="middle" class="gp">${d.pct}%</text><text x="100" y="107" text-anchor="middle" class="gcap">${esc(d.caption)}</text></svg>`;
@@ -139,12 +152,12 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 function calCard() { const t = new Date(); cal = { y: t.getFullYear(), m: t.getMonth(), sel: iso(t) }; return `<div class="card calcard" id="cal">${calHTML()}</div>`; }
 function calHTML() {
   const ev = cache.ev || [], by = {}; ev.forEach(e => (by[e.date] = by[e.date] || []).push(e));
-  const dim = new Date(cal.y, cal.m + 1, 0).getDate(), first = new Date(cal.y, cal.m, 1).getDay(), todayS = iso(new Date()); let cells = '';
+  const dim = new Date(cal.y, cal.m + 1, 0).getDate(), first = (new Date(cal.y, cal.m, 1).getDay() - ((me?.prefs?.weekStart) | 0) + 7) % 7, todayS = iso(new Date()); let cells = '';
   for (let i = 0; i < first; i++) cells += '<i></i>';
   for (let d = 1; d <= dim; d++) { const k = iso(new Date(cal.y, cal.m, d)), e = by[k]; cells += `<button type="button" class="cd${k === todayS ? ' today' : ''}${k === cal.sel ? ' sel' : ''}${e ? (e.some(x => x.state === 'overdue') ? ' has bad' : ' has') : ''}" data-a="cal-day" data-d="${k}" aria-label="${k}">${d}</button>`; }
   const sel = by[cal.sel] || [], up = ev.filter(e => e.date > cal.sel).sort((x, y) => x.date.localeCompare(y.date)).slice(0, 3);
   const row = (e, withDate) => `<div class="si"><i class="dot ${e.state === 'overdue' ? 'bad' : ''}"></i><div><b>${esc(e.title)}</b><small>${withDate ? esc(fmtD(e.date)) + ' &middot; ' : ''}Return due${me.role === 'admin' && e.name ? ' &middot; ' + esc(e.name) : ''}</small></div></div>`;
-  return `<div><div class="clk"><b id="clock"></b><small id="date"></small></div><div class="calhd"><b>${new Date(cal.y, cal.m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b><span><button type="button" class="ico" data-a="cal-prev" aria-label="Previous month">${ic('chevL', 16)}</button><button type="button" class="ico" data-a="cal-next" aria-label="Next month">${ic('chevR', 16)}</button></span></div><div class="calgrid">${'SMTWTFS'.split('').map(x => `<small>${x}</small>`).join('')}${cells}</div></div>
+  return `<div><div class="clk"><b id="clock"></b><small id="date"></small></div><div class="calhd"><b>${new Date(cal.y, cal.m, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b><span><button type="button" class="ico" data-a="cal-prev" aria-label="Previous month">${ic('chevL', 16)}</button><button type="button" class="ico" data-a="cal-next" aria-label="Next month">${ic('chevR', 16)}</button></span></div><div class="calgrid">${(() => { const w = 'SMTWTFS'.split(''); w.push(...w.splice(0, (me?.prefs?.weekStart) | 0)); return w.map(x => `<small>${x}</small>`).join(''); })()}${cells}</div></div>
 <div class="sched"><h3>Schedule &middot; ${new Date(cal.sel + 'T00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</h3>${sel.length ? sel.map(e => row(e)).join('') : '<p class="dim">No returns due on this day.</p>'}${up.length ? `<h3>Upcoming</h3>${up.map(e => row(e, 1)).join('')}` : ''}</div>`;
 }
 V.dashboard = async () => {
@@ -163,10 +176,51 @@ const meChip = () => `${avatar(me)}<span><b>${esc(me.name)}</b><small>${me.role 
 const refreshMe = () => { const m = $('.top .me'); if (m) m.innerHTML = meChip(); };
 const PR = { avatar: [1, 400], banner: [3, 1200], bg: [16 / 9, 1280] };
 const imgCard = (k, t, h) => `<div class="card dsc"><h2>${t}</h2><p class="dim">${h}</p><div class="dsp${k === 'avatar' ? ' round' : ''}" style="aspect-ratio:${PR[k][0]}">${me[k] ? `<img src="${esc(me[k])}" alt="">` : '<span class="dim">No image</span>'}</div><div class="btns"><button type="button" class="btn sm" data-a="pr-pick" data-k="${k}">${ic('plus', 14)} Image</button><button type="button" class="btn sm grey" data-a="pr-edit" data-k="${k}">${ic('edit', 14)} Edit</button><button type="button" class="btn sm grey" data-a="pr-del" data-k="${k}" aria-label="Remove">${ic('trash', 14)}</button></div></div>`;
-V.profile = async () => `<h1 class="sr">Profile</h1><div class="card prof"><div class="pbanner"${me.banner ? ` style="background-image:url('${esc(me.banner)}')"` : ''}></div><div class="pid">${avatar(me, 1)}<div><h2>${esc(me.name)}</h2><p>${me.role === 'admin' ? 'Admin' : 'Student'} &middot; ${esc(me.email)}</p></div></div></div>
-<div class="pgrid">${imgCard('avatar', 'Profile photo', 'Shown next to your name.')}${imgCard('banner', 'Banner', 'Top of your profile and dashboard (wide).')}${imgCard('bg', 'Background image', 'Behind the green frame of every page.')}
-<div class="card"><h2 style="font-size:16px;margin:0 0 12px">Name</h2><form data-f="pname"><div class="fields"><input name="name" value="${esc(me.name)}" maxlength="80" aria-label="Name" required></div><div class="acts"><button class="btn">SAVE NAME</button></div></form></div>
-<div class="card"><h2 style="font-size:16px;margin:0 0 12px">Password</h2><form data-f="pw2"><div class="fields"><input type="password" name="current" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="New password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button class="btn">CHANGE PASSWORD</button></div></form></div></div><input type="file" id="pf" accept="image/*" hidden>`;
+const ring = (frac, big, small) => { const R = 34, C = 2 * Math.PI * R; return `<svg viewBox="0 0 88 88" class="ringsvg" role="img" aria-label="${esc(big)} ${esc(small)}"><circle cx="44" cy="44" r="${R}" fill="none" stroke-width="8" style="stroke:var(--g100)"/><circle cx="44" cy="44" r="${R}" fill="none" stroke="#23904f" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * Math.min(1, frac)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="46" text-anchor="middle" class="rb">${esc(big)}</text><text x="44" y="60" text-anchor="middle" class="rs">${esc(small)}</text></svg>`; };
+const since = () => me.created_at ? new Date(me.created_at.replace(' ', 'T')).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '-';
+const roleLabel = () => me.role === 'admin' ? 'Librarian' : 'Student';
+V.profile = async () => {
+  const s = await api('GET', 'dashboard'), c = s.cards, sum = k => s.chart[k].slice(-7).reduce((x, y) => x + y, 0), bor = sum('borrowed'), ret = sum('returned');
+  const bg = me.banner ? `background-image:linear-gradient(rgba(6,42,25,.5),rgba(6,42,25,.78)),url('${esc(me.banner)}')` : '';
+  return `<h1 class="sr">Profile</h1><div class="pf">
+<section class="pfhead" style="${bg}"><div class="pfbar"><h2>PROFILE</h2><button type="button" class="circ" data-a="go-settings" aria-label="Settings">${ic('gear', 20)}</button></div>
+<div class="pfid"><div class="pfav">${avatar(me, 1)}<button type="button" class="cam" data-a="pr-pick" data-k="avatar" aria-label="Change profile photo">${ic('camera', 14)}</button></div>
+<div class="pfnm"><h3>${esc(me.name)}</h3><span class="badge">${ic(me.role === 'admin' ? 'shield' : 'books', 13)} ${roleLabel().toUpperCase()}</span><p>${esc(me.email)}</p></div></div>
+<a class="btn glass" href="#/settings">${ic('edit', 15)} Edit Profile</a></section>
+<div class="pfgrid">
+<section class="card stats3">${c.slice(0, 3).map(x => `<div class="s3"><span class="sico">${ic(x.icon, 18)}</span><b>${esc(x.value)}</b><small>${esc(x.label)}</small></div>`).join('')}</section>
+<section class="card prog"><div class="prow"><span class="sico lime">${ic(me.role === 'admin' ? 'catalog' : 'books', 20)}</span><div><b>${esc(s.donut.title)}</b><small>${esc(s.donut.sub)}</small></div><em>${s.donut.pct}%</em></div><div class="bar"><i style="width:${Math.min(100, s.donut.pct)}%"></i></div><div class="bl"><small>${esc(s.donut.note)}</small></div></section>
+<section class="card week"><div class="wk">${ring(bor ? ret / bor : 0, `${ret}/${bor}`, 'returned')}<div><b>This week</b><small>${bor} borrowed, ${ret} returned in the last 7 days</small><div class="chips"><span class="chip">${ic('clock', 12)} ${esc(c[2].label)}: ${esc(c[2].value)}</span><span class="chip ${me.role === 'admin' ? (c[3].value ? 'bad' : '') : (c[3].value ? 'bad' : '')}">${ic('alert', 12)} ${esc(c[3].label)}: ${esc(c[3].value)}</span></div></div></div></section>
+<section class="card acct"><div class="arow"><span class="sico">${ic('mail', 17)}</span><div><small>Email</small><b>${esc(me.email)}</b></div></div><div class="arow"><span class="sico">${ic('user', 17)}</span><div><small>Role</small><b>${roleLabel()}</b></div></div>${me.student_id ? `<div class="arow"><span class="sico">${ic('catalog', 17)}</span><div><small>Student ID</small><b>${esc(me.student_id)}</b></div></div>` : ''}<div class="arow"><span class="sico">${ic('calendar', 17)}</span><div><small>Member since</small><b>${since()}</b></div></div></section>
+<section class="card slist"><h3 class="sec">PREFERENCES</h3>${lrow('sun', 'Appearance', 'Light, dark or follow your device', 'go', '/settings', themePref()[0].toUpperCase() + themePref().slice(1))}${lrow('bell', 'Notifications', 'Choose which alerts you see', 'go', '/settings', (me.prefs || {}).all === false ? 'Off' : 'On')}${lrow('sliders', 'General', 'Clock format and calendar week', 'go', '/settings')}</section>
+<section class="card slist"><h3 class="sec">ACTIVITY</h3>${lrow('catalog', me.role === 'admin' ? 'All loans' : 'My loans', 'Books on loan and returned', 'go', '/catalog/borrowed')}${lrow('dashboard', 'Statistics', 'Charts and calendar on your dashboard', 'go', '/dashboard')}${me.role === 'admin' ? lrow('alert', 'Overdue borrowers', 'Members with late books', 'go', '/catalog/overdue') : lrow('books', 'Browse books', 'Find your next read', 'go', '/browse')}</section>
+<section class="card slist"><h3 class="sec">SECURITY</h3>${lrow('lock', 'Password & Security', 'Change password, sign out other devices', 'go', '/settings/security')}${lrow('shield', 'Privacy', 'Photo visibility and your data', 'go', '/settings/privacy')}</section>
+</div></div><input type="file" id="pf" accept="image/*" hidden>`;
+};
+const sw = (k, on) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-a="pref" data-k="${k}"><i></i></button>`;
+const srow = (icon, t, sub, right) => `<div class="srow"><span class="sico">${ic(icon, 18)}</span><div class="stxt"><b>${t}</b><small>${sub}</small></div>${right}</div>`;
+const lrow = (icon, t, sub, act, k, val) => `<button type="button" class="srow link" data-a="${act}"${k ? ` data-k="${k}"` : ''}><span class="sico">${ic(icon, 18)}</span><div class="stxt"><b>${t}</b><small>${sub}</small></div>${val ? `<span class="sval">${val}</span>` : ''}${ic('chevR', 16)}</button>`;
+const ssub = (...a) => srow(...a).replace('class="srow"', 'class="srow sub"');
+const segsP = (k, opts, cur) => `<div class="segs" role="group">${opts.map(([v, l]) => `<button type="button" class="seg${String(cur) === String(v) ? ' on' : ''}" data-a="seg" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+const sethd = (t, to) => `<div class="sethd"><button type="button" class="circ" data-a="go" data-k="${to}" aria-label="Back">${ic('chevL', 18)}</button><h2>${t}</h2></div>`;
+const lastIn = () => me.last_login ? new Date(me.last_login.replace(' ', 'T')).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : 'This is your first sign-in';
+V.settings = async b => {
+  if (b === 'privacy') return `<h1 class="sr">Privacy</h1><div class="setp">${sethd('Privacy', '/settings')}<p class="lead">Choose who can see your details and manage the data we keep about you.</p>
+<h3 class="sec">VISIBILITY</h3><div class="card slist">${srow('image', 'Show my photo to librarians', 'Librarians see your photo in the members list', sw('showPhoto', (me.prefs || {}).showPhoto !== false))}</div>
+<h3 class="sec">DATA</h3><div class="card slist">${lrow('download', 'Download my data', 'Your profile and loan history as a file', 'export')}${me.role === 'admin' ? '' : lrow('trash', 'Delete my account', 'Remove your account and loan history', 'delacc')}</div></div>`;
+  if (b === 'security') return `<h1 class="sr">Password and Security</h1><div class="setp">${sethd('Password & Security', '/settings')}<p class="lead">Keep your account safe.</p>
+<h3 class="sec">CHANGE PASSWORD</h3><div class="card"><form data-f="pw2"><div class="fields"><input type="password" name="current" placeholder="Current password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="New password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm new password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button class="btn">CHANGE PASSWORD</button></div></form></div>
+<h3 class="sec">SIGN-IN</h3><div class="card slist">${srow('monitor', 'This device', 'You are signed in here', '<span class="sval">Active</span>')}${srow('clock', 'Last sign-in', lastIn(), '')}${lrow('logout', 'Sign out of other devices', 'Use this if you lost a phone or used a shared computer', 'revoke')}</div>
+<h3 class="sec">TIPS</h3><div class="card tips"><ul><li>Use a password with at least 8 characters and a mix of letters and numbers.</li><li>Never share your password, not even with a librarian.</li><li>Log out when you use a shared computer.</li></ul></div></div>`;
+  const pf = me.prefs || {}, th = themePref(), adm = me.role === 'admin', themes = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'System', 'monitor']];
+  return `<h1 class="sr">Settings</h1><div class="setp"><div class="sethd"><button type="button" class="circ" data-a="go-profile" aria-label="Back to profile">${ic('chevL', 18)}</button><h2>Settings</h2></div>
+<h3 class="sec">APPEARANCE</h3><div class="themes">${themes.map(([k, l, i]) => `<button type="button" class="theme${th === k ? ' on' : ''}" data-a="theme" data-v="${k}"><span class="tp ${k}"><i></i><u></u><u></u></span><span class="tl">${ic(i, 14)} ${l}</span><span class="tck">${ic('check', 12)}</span></button>`).join('')}</div>
+<h3 class="sec">NOTIFICATIONS</h3><div class="card slist${pf.all === false ? ' off' : ''}">${srow('bell', 'Notifications', 'Turn all alerts on or off', sw('all', pf.all !== false))}${ssub('clock', 'Due-date reminders', 'Show books that are due within 3 days', sw('due', pf.due !== false))}${ssub('alert', 'Overdue alerts', adm ? 'Show members who have not returned books' : 'Show books you have not returned', sw('overdue', pf.overdue !== false))}${adm ? ssub('key', 'Password reset requests', 'Show members who asked for a reset', sw('resets', pf.resets !== false)) : ''}${ssub('books', 'New arrivals', 'Show when new books are added', sw('new', pf.new !== false))}</div>
+<h3 class="sec">GENERAL</h3><div class="card slist">${srow('clock', 'Clock format', 'Used on your dashboard', segsP('clock', [['12', '12-hour'], ['24', '24-hour']], pf.clock || '12'))}${srow('calendar', 'Week starts on', 'Used in the calendar', segsP('weekStart', [[0, 'Sun'], [1, 'Mon']], pf.weekStart || 0))}</div>
+<h3 class="sec">ACCOUNT</h3><div class="card slist">${lrow('user', 'Profile photo', 'Change, edit or remove', 'set-img', 'avatar')}${lrow('image', 'Banner', 'Top of your profile and dashboard', 'set-img', 'banner')}${lrow('image', 'Background image', 'Behind the green frame of every page', 'set-img', 'bg')}${lrow('edit', 'Name', 'How others see you', 'set-name', '', esc(me.name))}</div>
+<h3 class="sec">PRIVACY &amp; SECURITY</h3><div class="card slist">${lrow('shield', 'Privacy', 'Photo visibility and your data', 'go', '/settings/privacy')}${lrow('lock', 'Password & Security', 'Password, devices and sign-in', 'go', '/settings/security')}</div>
+<h3 class="sec">SESSION</h3><div class="card slist"><button type="button" class="srow link danger" data-a="logout"><span class="sico">${ic('logout', 18)}</span><div class="stxt"><b>Log out</b><small>Sign out on this device</small></div></button></div></div><input type="file" id="pf" accept="image/*" hidden>`;
+};
 
 V.books = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => b.id - a.id);
@@ -177,7 +231,7 @@ V.books = async () => {
 
 V.users = async () => {
   const us = cache.u = await api('GET', 'users');
-  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${esc(x.name)}${x.reset_requested ? ' ' + pill('bad', 'reset requested') : ''}${x.verified === false ? ' ' + pill('dim', 'unverified') : ''}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${x.id !== me.id ? `<button class="ico" data-a="reset" data-id="${x.id}" aria-label="Reset password">${ic('key', 18)}</button>` : ''}${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
+  cur = f => us.filter(x => has(f, x.id, x.name, x.email, x.student_id)).map(x => `<tr><td data-l="ID">${x.id}</td><td class="l">${x.avatar ? `<img class="av sm" src="${esc(x.avatar)}" alt="">` : ''}${esc(x.name)}${x.reset_requested ? ' ' + pill('bad', 'reset requested') : ''}${x.verified === false ? ' ' + pill('dim', 'unverified') : ''}</td><td data-l="Student ID">${esc(x.student_id)}</td><td data-l="Email">${esc(x.email)}</td><td data-l="Role">${pill(x.role === 'admin' ? 'ok' : 'dim', x.role)}</td><td data-l="Joined">${d10(x.created_at)}</td><td data-l="Action"><span class="act">${x.id !== me.id ? `<button class="ico" data-a="reset" data-id="${x.id}" aria-label="Reset password">${ic('key', 18)}</button>` : ''}${acts(x.id, x.id === me.id)}</span></td></tr>`).join('') || empty(7, 'No users found.');
   return titlebar('User Management', `<button class="btn" data-a="add">${ic('plus', 14)} Add User</button>` + search('Search by ID or name'))
     + tbl(`${th('ID')}${th('Name', 1)}${th('Student ID')}${th('Email')}${th('Role')}${th('Joined')}${th('Action')}`, cur(''));
 };
@@ -192,7 +246,7 @@ const hello = () => {
 const bn = () => { const u = me?.banner; return u ? `<div class="banner"><img src="${esc(u)}" alt=""></div>` : ''; };
 /* ---------- pages / shell ---------- */
 function shell(inner) {
-  const adm = me.role === 'admin', a = R()[0] || 'dashboard';
+  const adm = me.role === 'admin', a = ({ settings: 'profile' })[R()[0]] || R()[0] || 'dashboard';
   const nav = [['dashboard', 'dashboard', 'Dashboard'], ['catalog', 'catalog', 'Catalog'], ...(adm ? [['books', 'books', 'Books'], ['users', 'users', 'Users']] : [['browse', 'books', 'Books']]), ['profile', 'user', 'Profile']];
   return `<aside class="side"><a class="brand" href="#/dashboard">${logo()}</a><nav><i class="ind"></i>${nav.map(([h, i, l]) => `<a href="#/${h}"${h === a ? ' class="on"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}</nav><a class="out" href="#/browse" data-a="logout">${ic('logout')}<span>Log Out</span></a></aside>
 <div class="wrap"><header class="top"><div class="datechip">${ic('calendar', 16)}<span id="hdate"></span></div>
@@ -226,7 +280,7 @@ async function render() {
     return;
   }
   if (['login', 'register'].includes(a) && me) return go('/dashboard');
-  if (['dashboard', 'catalog', 'profile'].includes(a) && !me || ['books', 'users'].includes(a) && !adm) return go(me ? '/dashboard' : '/login');
+  if (['dashboard', 'catalog', 'profile', 'settings'].includes(a) && !me || ['books', 'users'].includes(a) && !adm) return go(me ? '/dashboard' : '/login');
   if (!V[a] && a !== 'login' && a !== 'register') return go('/');
   if (a === 'login' || a === 'register') {
     const w = $('.authwrap');
@@ -242,7 +296,7 @@ async function render() {
   if (my !== rid) return;
   if (soft && $('main')) { const m = $('main'); m.innerHTML = `<div id="fl"></div>${html}`; m.classList.remove('loading', 'page-in'); void m.offsetWidth; m.classList.add('page-in'); }
   else $('#app').innerHTML = me ? shell(html) : `<header class="pubbar"><a class="brand" href="#/browse">${logo()}</a><div><a href="#/login" class="btn">Sign in</a><a href="#/register" class="btn ghost">Sign up</a></div></header><main class="pubmain">${html}</main><footer class="pubfoot">&copy; 2026 Panpacific University. All rights reserved</footer>`;
-  document.title = ({ browse: 'Books', dashboard: 'Dashboard', catalog: 'Catalog', books: 'Manage books', users: 'Manage users', profile: 'Profile' }[a]) + ' | ' + SITE;
+  document.title = ({ browse: 'Books', dashboard: 'Dashboard', catalog: 'Catalog', books: 'Manage books', users: 'Manage users', profile: 'Profile', settings: 'Settings' }[a]) + ' | ' + SITE;
   const q = $('#q'); if (q) q.oninput = () => { $('#tb').innerHTML = cur(q.value); };
   if (pendingQ && q) { q.value = pendingQ; q.oninput(); } pendingQ = '';
   if (['books', 'users'].includes(a)) sdata = null;
@@ -260,13 +314,13 @@ function moveInd(instant) { // slide the white tab / pill highlight to the activ
   i.style.setProperty('--x', a.offsetLeft + 'px'); i.style.setProperty('--y', a.offsetTop + 'px'); i.style.setProperty('--w', a.offsetWidth + 'px'); i.style.setProperty('--h', a.offsetHeight + 'px'); i.style.opacity = 1;
   if (instant) { void i.offsetWidth; i.style.transition = ''; }
 }
-function setActive(a) { $$('.side nav a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#/' + a)); moveInd(); }
+function setActive(a) { a = a === 'settings' ? 'profile' : a; $$('.side nav a').forEach(x => x.classList.toggle('on', x.getAttribute('href') === '#/' + a)); moveInd(); }
 addEventListener('resize', () => moveInd(true));
 document.fonts?.ready.then(() => moveInd(true));
 
 function tick() {
   const n = new Date(), put = (id, t) => { const e = $(id); if (e) e.textContent = t; };
-  put('#clock', n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }));
+  put('#clock', n.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: (me?.prefs?.clock || '12') !== '24' }));
   put('#date', n.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
   put('#hdate', n.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
 }
@@ -365,12 +419,36 @@ A['cal-day'] = t => { cal.sel = t.dataset.d; calRedraw(); };
 const syncSegs = t => $$('.seg', t.parentElement).forEach(x => x.classList.toggle('on', x === t));
 A['ch-series'] = t => { chartSt.series = t.dataset.v; syncSegs(t); drawChart(); };
 A['ch-range'] = t => { chartSt.range = +t.dataset.v; syncSegs(t); drawChart(); };
-const psave = async body => { const r = await api('PUT', 'profile', body); me = { ...me, ...r.user }; applyTheme(); refreshMe(); await render(); flash(r.message); };
+const psave = async body => { const r = await api('PUT', 'profile', body); if ($('#dlg').open) $('#dlg').close(); me = { ...me, ...r.user }; applyTheme(); refreshMe(); await render(); flash(r.message); };
 async function prFrom(k, src) { const blob = await editImage(src, PR[k][0], PR[k][1]); if (!blob) return; try { await psave({ [k]: await uploadImg(blob, k) }); } catch (x) { flash(x.message, 1); } }
 A['pr-pick'] = t => { pk = t.dataset.k; $('#pf').click(); };
 A['pr-edit'] = t => { const k = t.dataset.k; if (me[k]) prFrom(k, me[k]); else { pk = k; $('#pf').click(); } };
 A['pr-del'] = t => psave({ [t.dataset.k]: '' });
 F.pname = d => psave({ name: d.name });
+A['go-settings'] = () => go('/settings');
+A.go = t => go(t.dataset.k);
+A['go-profile'] = () => go('/profile');
+A.theme = t => { try { localStorage.setItem('theme', t.dataset.v); } catch {} applyDark(); $$('.theme').forEach(x => x.classList.toggle('on', x === t)); };
+A.pref = async t => {
+  const k = t.dataset.k, on = !t.classList.contains('on'); t.classList.toggle('on', on); t.setAttribute('aria-checked', on);
+  if (k === 'all') t.closest('.slist').classList.toggle('off', !on);
+  try { const r = await api('PUT', 'profile', { prefs: { [k]: on } }); me = { ...me, ...r.user }; loadNotes(); } catch (x) { t.classList.toggle('on', !on); if (k === 'all') t.closest('.slist').classList.toggle('off', on); flash(x.message, 1); }
+};
+A.seg = async t => {
+  const k = t.dataset.k, v = k === 'weekStart' ? +t.dataset.v : t.dataset.v;
+  try { const r = await api('PUT', 'profile', { prefs: { [k]: v } }); me = { ...me, ...r.user }; syncSegs(t); tick(); } catch (x) { flash(x.message, 1); }
+};
+A.export = async () => {
+  const r = await api('GET', 'export'), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' })); a.download = 'my-library-data.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); flash('Your data was downloaded.');
+};
+A.revoke = () => D('dlg', 'Sign out other devices', 'logout', '<p>You will stay signed in here. Every other phone, tablet or computer will be signed out.</p><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button type="button" class="btn" data-a="revokeok">SIGN OUT OTHERS</button></div>');
+A.revokeok = async () => { const r = await api('POST', 'sessions'); $('#dlg').close(); flash(r.message); };
+A.delacc = () => D('dlg', 'Delete my account', 'trash', '<form data-f="delacc"><p>This permanently deletes your account and loan history. It cannot be undone.</p><div class="fields"><input type="password" name="password" placeholder="Enter your password" aria-label="Password" autocomplete="current-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn danger">DELETE ACCOUNT</button></div></form>');
+F.delacc = async d => { const r = await api('DELETE', 'profile', d); $('#dlg').close(); me = null; go('/login'); setTimeout(() => flash(r.message), 700); };
+const IMGT = { avatar: ['Profile photo', 'Shown next to your name.'], banner: ['Banner', 'Top of your profile and dashboard (wide).'], bg: ['Background image', 'Behind the green frame of every page.'] };
+A['set-img'] = t => { const k = t.dataset.k; D('dlg', IMGT[k][0], 'image', imgCard(k, IMGT[k][0], IMGT[k][1]).replace('class="card dsc"', 'class="dsc inner"')); };
+A['set-name'] = () => D('dlg', 'Name', 'edit', `<form data-f="pname"><div class="fields"><input name="name" value="${esc(me.name)}" maxlength="80" aria-label="Name" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">SAVE</button></div></form>`);
 F.pw2 = async (d, f) => { const r = await api('POST', 'password', d); if (me) me.must_change = false; f.reset(); flash(r.message); };
 
 document.addEventListener('input', e => { if (e.target.id === 'gs') gsearch(e.target.value); });

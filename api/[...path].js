@@ -13,10 +13,10 @@ const ts = (add = 0) => new Date(Date.now() + 8 * 3600e3 + add * 864e5).toISOStr
 const hp = (pw, salt = crypto.randomBytes(8).toString('hex')) => salt + '$' + crypto.pbkdf2Sync(pw, salt, 100000, 32, 'sha256').toString('hex');
 const okPw = (pw, h) => { const a = Buffer.from(hp(pw, h.split('$')[0])), b = Buffer.from(h); return a.length === b.length && crypto.timingSafeEqual(a, b); };
 const sign = s => crypto.createHmac('sha256', SECRET).update(s).digest('hex');
-const cookie = id => { const v = id + '.' + (Date.now() + 7 * 864e5); return `sid=${v}.${sign(v)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=604800`; };
+const cookie = (id, sv = 0) => { const v = id + '.' + (Date.now() + 7 * 864e5) + '.' + sv; return `sid=${v}.${sign(v)}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=604800`; };
 const uidOf = req => {
-  const m = /(?:^|; )sid=(\d+)\.(\d+)\.([a-f0-9]+)/.exec(req.headers.cookie || '');
-  return m && sign(m[1] + '.' + m[2]) === m[3] && +m[2] > Date.now() ? +m[1] : 0;
+  const m = /(?:^|; )sid=(\d+)\.(\d+)\.(\d+)\.([a-f0-9]+)/.exec(req.headers.cookie || '');
+  return m && sign(m[1] + '.' + m[2] + '.' + m[3]) === m[4] && +m[2] > Date.now() ? { id: +m[1], sv: +m[3] } : null;
 };
 
 const tok = () => crypto.randomBytes(32).toString('hex'), sh = t => crypto.createHash('sha256').update(String(t)).digest('hex');
@@ -35,6 +35,9 @@ async function sendMail(to, subject, html, text) {
 }
 const mailSafe = async (...a) => { try { await sendMail(...a); return true; } catch (e) { console.error('MAIL FAILED:', e.message); return false; } };
 const emailHtml = (site, title, intro, btn, link, note) => `<!doctype html><html><body style="margin:0;background:#eef3f0;font-family:Arial,Helvetica,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center"><table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#0b3d24;padding:22px;text-align:center"><img src="${site}/assets/images/logo-white.png" width="84" alt="" style="display:block;margin:0 auto 8px"><div style="color:#fff;font-size:16px;letter-spacing:1px">Panpacific University Library</div></td></tr><tr><td style="padding:28px 28px 8px;color:#0b3d24"><h2 style="margin:0 0 12px;font-size:20px">${title}</h2><p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#333">${intro}</p><p style="text-align:center;margin:0 0 22px"><a href="${link}" style="background:#0b3d24;color:#fff;text-decoration:none;padding:12px 28px;border-radius:999px;font-weight:bold;font-size:14px;display:inline-block">${btn}</a></p><p style="font-size:12px;color:#666;line-height:1.6;margin:0 0 8px">${note}</p><p style="font-size:11px;color:#888;word-break:break-all;margin:0 0 22px">If the button does not work, copy this link into your browser:<br>${link}</p></td></tr><tr><td style="background:#f4f7f5;padding:14px;text-align:center;font-size:11px;color:#777">&copy; 2026 Panpacific University. All rights reserved</td></tr></table></td></tr></table></body></html>`;
+
+const DP = { all: true, due: true, overdue: true, resets: true, new: true, clock: '12', weekStart: 0, showPhoto: true };
+const prefsOf = x => ({ ...DP, ...(x.prefs || {}) });
 
 function seed() {
   const bk = (id, title, author, category, copies, isbn) => ({ id, title, author, isbn, category, language: 'English', copies, available: copies, cover: '', created_at: ts() });
@@ -57,7 +60,8 @@ async function route(m, P, q, b, d, u, res, req) {
     return mailSafe(x.email, 'Confirm your email - Panpacific University Library', emailHtml(siteUrl(req), 'Confirm your email', `Hi ${he(x.name)}, thanks for creating a library account. Please confirm that this email address is yours.`, 'Confirm my email', link, 'This link works for 24 hours. If you did not create this account, you can ignore this email.'), `Hi ${x.name}, confirm your email for the Panpacific University Library: ${link}`); };
   const [a, i = ''] = P, iid = /^\d+$/.test(i) ? +i : 0, str = v => String(v ?? '').trim();
   const nid = l => Math.max(0, ...l.map(x => x.id)) + 1, find = (l, id) => l.find(x => x.id === id), active = r => !r.returned_at;
-  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change, avatar: x.avatar || '', banner: x.banner || '', bg: x.bg || '' });
+  const pub = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, must_change: !!x.must_change, avatar: x.avatar || '', banner: x.banner || '', bg: x.bg || '', prefs: prefsOf(x), last_login: x.prev_login || '' });
+  const row = x => ({ id: x.id, student_id: x.student_id, name: x.name, email: x.email, role: x.role, created_at: x.created_at, avatar: prefsOf(x).showPhoto ? (x.avatar || '') : '' });
   const need = role => { if (!u) throw new Err(401, 'Please sign in.'); if (role && u.role !== role) throw new Err(403, 'Not allowed.'); };
   const loan = r => {
     const k = find(B, r.book_id) || {}, w = find(U, r.user_id) || {};
@@ -86,7 +90,8 @@ async function route(m, P, q, b, d, u, res, req) {
     const x = U.find(x => x.email.toLowerCase() === str(b.email).toLowerCase());
     if (!x || !okPw(String(b.password ?? ''), x.password)) throw new Err(401, 'Wrong email or password.');
     if (x.verified === false) throw new Err(403, 'Please confirm your email first. We sent you a link when you signed up.');
-    res.setHeader('Set-Cookie', cookie(x.id)); return { user: pub(x) };
+    x.prev_login = x.last_login || ''; x.last_login = ts();
+    res.setHeader('Set-Cookie', cookie(x.id, x.sv || 0)); return { user: pub(x) };
   }
   if (m === 'POST' && a === 'logout') { res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0'); return { ok: 1 }; }
 
@@ -118,7 +123,7 @@ async function route(m, P, q, b, d, u, res, req) {
     if (pw !== b.confirm) throw new Err(400, 'Passwords do not match.');
     const h = sh(str(b.token)), x = U.find(x => x.reset_hash === h && x.reset_exp > Date.now());
     if (!x) throw new Err(400, 'This reset link is invalid or has expired. Please request a new one.');
-    x.password = hp(pw); x.verified = true; for (const k of ['reset_hash', 'reset_exp', 'must_change', 'reset_requested']) delete x[k];
+    x.password = hp(pw); x.verified = true; x.sv = (x.sv || 0) + 1; for (const k of ['reset_hash', 'reset_exp', 'must_change', 'reset_requested']) delete x[k];
     return { message: 'Password changed. You can sign in now.' };
   }
   if (m === 'POST' && a === 'verify') {
@@ -136,7 +141,7 @@ async function route(m, P, q, b, d, u, res, req) {
     if (!okPw(String(b.current ?? ''), u.password)) throw new Err(400, 'Current password is incorrect.');
     if (n.length < 6) throw new Err(400, 'New password must be at least 6 characters.');
     if (n !== b.confirm) throw new Err(400, 'New passwords do not match.');
-    u.password = hp(n); delete u.must_change; return { message: 'Password changed.' };
+    u.password = hp(n); delete u.must_change; u.sv = (u.sv || 0) + 1; res.setHeader('Set-Cookie', cookie(u.id, u.sv)); return { message: 'Password changed. Other devices were signed out.' };
   }
 
   if (a === 'books') {
@@ -153,11 +158,11 @@ async function route(m, P, q, b, d, u, res, req) {
 
   if (a === 'users') {
     need('admin');
-    if (m === 'GET') return U.map(x => ({ ...pub(x), reset_requested: x.reset_requested || null, verified: x.verified !== false, loans: L.filter(r => r.user_id === x.id && active(r)).length }));
+    if (m === 'GET') return U.map(x => ({ ...row(x), reset_requested: x.reset_requested || null, verified: x.verified !== false, loans: L.filter(r => r.user_id === x.id && active(r)).length }));
     if (m === 'POST' && P[2] === 'reset') { // librarian issues a temporary password
       const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
       const al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; for (let k = 0; k < 8; k++) t += al[crypto.randomInt(al.length)];
-      x.password = hp(t); x.must_change = true; x.verified = true; delete x.reset_requested; return { password: t, message: 'Temporary password created.' };
+      x.password = hp(t); x.must_change = true; x.verified = true; x.sv = (x.sv || 0) + 1; delete x.reset_requested; return { password: t, message: 'Temporary password created.' };
     }
     if (m === 'POST') { const [x, pw] = user(b); U.push({ id: nid(U), ...x, password: hp(pw), created_at: ts() }); return { message: 'User added.' }; }
     const x = find(U, iid); if (!x) throw new Err(404, 'User not found.');
@@ -239,12 +244,31 @@ async function route(m, P, q, b, d, u, res, req) {
 
   if (a === 'notifications' && m === 'GET') {
     need(); const adm = u.role === 'admin', act = L.filter(r => active(r) && (adm || r.user_id === u.id)), soonTo = ts(3).slice(0, 10), items = [];
-    act.filter(r => r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
+    const pf = prefsOf(u); if (!pf.all) return { items: [], count: 0 };
+    if (pf.overdue) act.filter(r => r.due_date < today).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
       items.push({ type: 'overdue', text: adm ? `${l.name} has not returned "${l.title}"` : `"${l.title}" is overdue`, date: 'Due ' + l.due_date, href: adm ? '#/catalog/overdue' : '#/catalog/borrowed' }); });
-    act.filter(r => r.due_date >= today && r.due_date <= soonTo).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
+    if (pf.due) act.filter(r => r.due_date >= today && r.due_date <= soonTo).sort((x, y) => x.due_date.localeCompare(y.due_date)).forEach(r => { const l = loan(r);
       items.push({ type: 'due', text: adm ? `${l.name}: "${l.title}" is due soon` : `"${l.title}" is due soon`, date: 'Due ' + l.due_date, href: '#/catalog/borrowed' }); });
-    if (adm) U.filter(x => x.reset_requested).forEach(x => items.push({ type: 'reset', text: `${x.name} asked for a password reset`, date: String(x.reset_requested).slice(0, 10), href: '#/users' }));
+    if (adm && pf.resets) U.filter(x => x.reset_requested).forEach(x => items.push({ type: 'reset', text: `${x.name} asked for a password reset`, date: String(x.reset_requested).slice(0, 10), href: '#/users' }));
+    if (pf.new) { const wk = ts(-7).slice(0, 10), n = B.filter(k => String(k.created_at).slice(0, 10) >= wk).length; if (n) items.push({ type: 'new', text: `${n} new book${n === 1 ? ' was' : 's were'} added this week`, date: 'New arrivals', href: adm ? '#/books' : '#/browse' }); }
     return { items: items.slice(0, 30), count: items.length };
+  }
+
+  if (a === 'export' && m === 'GET') { // "download my data"
+    need(); return { exported: ts(), profile: { name: u.name, email: u.email, student_id: u.student_id, role: u.role, created_at: u.created_at, preferences: prefsOf(u) },
+      loans: L.filter(r => r.user_id === u.id).map(r => { const l = loan(r); return { book: l.title, author: l.author, borrowed: r.borrowed_at, due: r.due_date, returned: r.returned_at }; }) };
+  }
+
+  if (a === 'sessions' && m === 'POST') { // sign out of all other devices
+    need(); u.sv = (u.sv || 0) + 1; res.setHeader('Set-Cookie', cookie(u.id, u.sv)); return { message: 'Signed out of all other devices.' };
+  }
+
+  if (a === 'profile' && m === 'DELETE') { // students can delete their own account
+    need(); if (u.role === 'admin') throw new Err(400, 'Admin accounts cannot be deleted here.');
+    if (!okPw(str(b.password), u.password)) throw new Err(400, 'Password is incorrect.');
+    if (L.some(r => r.user_id === u.id && active(r))) throw new Err(400, 'Please return your borrowed books first.');
+    d.borrowings = L.filter(r => r.user_id !== u.id); const imgs = [u.avatar, u.banner, u.bg]; U.splice(U.indexOf(u), 1);
+    for (const v of imgs) await drop(v); res.setHeader('Set-Cookie', 'sid=; Path=/; Max-Age=0'); return { message: 'Your account was deleted.' };
   }
 
   if (a === 'profile' && m === 'PUT') { // own name, photo, banner, background
@@ -253,6 +277,13 @@ async function route(m, P, q, b, d, u, res, req) {
     for (const k of ['avatar', 'banner', 'bg']) if (k in b) {
       const v = str(b[k]); if (v && !IMG_URL.test(v)) throw new Err(400, 'Invalid image.');
       const old = u[k]; u[k] = v; await drop(old);
+    }
+    if (b.prefs && typeof b.prefs === 'object') {
+      const p = b.prefs, nx = prefsOf(u);
+      for (const k of ['all', 'due', 'overdue', 'resets', 'new', 'showPhoto']) if (k in p) nx[k] = !!p[k];
+      if ('clock' in p) { if (!['12', '24'].includes(String(p.clock))) throw new Err(400, 'Invalid clock format.'); nx.clock = String(p.clock); }
+      if ('weekStart' in p) { if (![0, 1].includes(Number(p.weekStart))) throw new Err(400, 'Invalid week start.'); nx.weekStart = Number(p.weekStart); }
+      u.prefs = nx;
     }
     return { user: pub(u), message: 'Profile updated.' };
   }
@@ -284,9 +315,9 @@ module.exports = async (req, res) => {
       return res.status(200).send(Buffer.from(x.b, 'base64'));
     }
     let d = await redis.get('db'); if (!d) { d = seed(); await redis.set('db', d); }
-    const u = d.users.find(x => x.id === uidOf(req)) || null;
+    const sess = uidOf(req), u = sess && d.users.find(x => x.id === sess.id && (x.sv || 0) === sess.sv) || null;
     const out = await route(m, P, url.searchParams, b, d, u, res, req);
-    if (m !== 'GET' && !['login', 'logout'].includes(P[0])) await redis.set('db', d);
+    if (m !== 'GET' && P[0] !== 'logout') await redis.set('db', d);
     send(200, out);
   } catch (e) { e instanceof Err ? send(e.code, { error: e.message }) : send(500, { error: 'Server error: ' + e.message }); }
 };

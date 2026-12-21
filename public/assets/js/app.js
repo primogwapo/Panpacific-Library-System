@@ -45,7 +45,9 @@ function flash(t, bad) {
   if (!h) return;
   $$('.flash', h).forEach(x => x.remove());
   const d = document.createElement('div'); d.className = 'flash' + (bad ? ' badbox' : ''); d.textContent = t;
-  const f = h.querySelector(':scope > form'); f ? f.before(d) : h.prepend(d);
+  const f = h.querySelector(':scope > form'), hr = h.querySelector(':scope > hr');
+  hr ? hr.after(d) : f ? f.before(d) : h.prepend(d);
+  if (h.id === 'fl') d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   if (!bad) setTimeout(() => d.remove(), 6000);
 }
 
@@ -354,10 +356,15 @@ A.view = t => {
   if (ent() === 'books') { const x = cache.b.find(y => y.id == t.dataset.id); D('dlg', 'View Book', 'eye', (x.cover ? `<img class="vcov" src="${esc(x.cover)}" alt="">` : '') + dl([['Book ID', x.id], ['Title', x.title], ['Author', x.author], ['ISBN', x.isbn], ['Type', x.category], ['Language', x.language], ['Copies', x.copies], ['Available now', x.available]])); }
   else { const x = cache.u.find(y => y.id == t.dataset.id); D('dlg', 'View User', 'eye', dl([['User ID', x.id], ['Name', x.name], ['Email', x.email], ['Student ID', x.student_id], ['Role', x.role], ['Joined', d10(x.created_at)], ['Books on loan', x.loans]])); }
 };
-A.del = t => D('dlg', 'Delete Confirmation', 'trash', `<p>&ldquo;Are you certain you wish to proceed with the deletion of the selected entry?&rdquo;</p><div class="single"><button class="btn" data-a="delok" data-id="${t.dataset.id}">CONFIRM</button></div>`);
+A.del = t => {
+  const x = ent() === 'users' ? cache.u.find(y => y.id == t.dataset.id) : null, n = x ? x.loans : 0;
+  D('dlg', 'Delete Confirmation', 'trash', n
+    ? `<p><b>${esc(x.name)}</b> still has ${n} book${n > 1 ? 's' : ''} on loan. If you delete this member, the account and its loan records are removed and the copies go back in stock.</p><div class="single"><button class="btn danger" data-a="delok" data-id="${x.id}" data-force="1">DELETE ANYWAY</button></div>`
+    : `<p>&ldquo;Are you certain you wish to proceed with the deletion of the selected entry?&rdquo;</p><div class="single"><button class="btn" data-a="delok" data-id="${t.dataset.id}">CONFIRM</button></div>`);
+};
 A.delok = async t => {
-  try { const r = await api('DELETE', ent() + '/' + t.dataset.id); $('#dlg').close(); await render(); flash(r.message); }
-  catch (x) { $('#dlg').close(); flash(x.message, 1); }
+  try { const r = await api('DELETE', ent() + '/' + t.dataset.id, t.dataset.force ? { force: true } : undefined); $('#dlg').close(); await render(); flash(r.message); }
+  catch (x) { flash(x.message, 1); } // stay in the dialog so the message is always seen
 };
 
 /* book cover: pick -> edit (crop, rotate, adjust) -> upload */

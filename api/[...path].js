@@ -172,8 +172,11 @@ async function route(m, P, q, b, d, u, res, req) {
     }
     if (m === 'DELETE') {
       if (iid === u.id) throw new Err(400, "You can't delete your own account.");
-      if (L.some(r => r.user_id === iid && active(r))) throw new Err(400, 'Cannot delete: this user still has books on loan.');
-      d.borrowings = L.filter(r => r.user_id !== iid); U.splice(U.indexOf(x), 1); return { message: 'User deleted.' };
+      const out = L.filter(r => r.user_id === iid && active(r));
+      if (out.length && !b.force) throw new Err(409, `This member still has ${out.length} book${out.length > 1 ? 's' : ''} on loan. Choose "Delete anyway" to remove the account and put the copies back in stock.`);
+      for (const r of out) { const k = find(B, r.book_id); if (k) k.available++; } // copies go back on the shelf
+      d.borrowings = L.filter(r => r.user_id !== iid); const imgs = [x.avatar, x.banner, x.bg]; U.splice(U.indexOf(x), 1);
+      for (const v of imgs) await drop(v); return { message: 'User deleted.' };
     }
   }
 

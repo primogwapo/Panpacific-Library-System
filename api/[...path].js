@@ -53,6 +53,7 @@ function seed() {
 }
 
 async function route(m, P, q, b, d, u, res, req) {
+  if (m === 'POST' && P.length >= 2 && P[P.length - 1] === 'delete') { m = 'DELETE'; P = P.slice(0, -1); } // deletes arrive as POST .../delete
   const { users: U, books: B, borrowings: L } = d, S = d.settings = d.settings || {}, today = ts().slice(0, 10);
   const SV = () => ({ ...S, mail: mailReady() });
   const cooling = x => x.mail_at && x.mail_at > Date.now() - 60000; // at most one email per minute per account

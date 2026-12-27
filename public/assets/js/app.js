@@ -20,16 +20,17 @@ IC.key = '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="
 const logo = big => `<div class="logo${big ? ' big' : ''}"><img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/logo-white.png?v=2" alt=""><span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
   const o = { method: m, credentials: 'same-origin', headers: {} };
-  if (b !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b); }
-  const r = await fetch('/api/' + u, o), j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), { code: r.status });
+  if (m !== 'GET') { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b ?? {}); }
+  let r; try { r = await fetch('/api/' + u, o); } catch { throw Object.assign(new Error('No connection. Check your internet and try again.'), { code: 0 }); }
+  const text = await r.text(); let j = {}; try { j = JSON.parse(text); } catch { /* not JSON */ }
+  if (!r.ok) throw Object.assign(new Error(j.error || `The server could not finish that (error ${r.status}). Please try again.`), { code: r.status });
   return j;
 };
 
 const MAX = 3, DAYS = 7, SITE = 'Panpacific University Library';
 const themePref = () => { try { return localStorage.getItem('theme') || 'system'; } catch { return 'system'; } };
-function applyDark() { const p = themePref(); document.documentElement.classList.toggle('dark', p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)); }
-applyDark(); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyDark);
+function applyDark() { const p = themePref(); document.documentElement.classList.toggle('dark', !!me && (p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))); }
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyDark);
 let me = null, cur = null, cache = {}, set = {};
 const R = () => (location.hash.slice(2) || '').split('/');
 const go = h => location.hash === '#' + h ? render() : (location.hash = h);
@@ -363,7 +364,7 @@ A.del = t => {
     : `<p>&ldquo;Are you certain you wish to proceed with the deletion of the selected entry?&rdquo;</p><div class="single"><button class="btn" data-a="delok" data-id="${t.dataset.id}">CONFIRM</button></div>`);
 };
 A.delok = async t => {
-  try { const r = await api('DELETE', ent() + '/' + t.dataset.id, t.dataset.force ? { force: true } : undefined); $('#dlg').close(); await render(); flash(r.message); }
+  try { const r = await api('POST', ent() + '/' + t.dataset.id + '/delete', t.dataset.force ? { force: true } : {}); $('#dlg').close(); await render(); flash(r.message); }
   catch (x) { flash(x.message, 1); } // stay in the dialog so the message is always seen
 };
 
@@ -399,7 +400,7 @@ F.user = async d => { const r = await api(d.id ? 'PUT' : 'POST', 'users' + (d.id
 
 /* header search, notifications, calendar, chart toggles, profile settings */
 let sdata = null, pendingQ = '', notes = { items: [], count: 0 }, pk = '';
-function applyTheme() { const b = document.body; if (me?.bg && b.classList.contains('shell')) { b.classList.add('has-bg'); b.style.setProperty('--ubg', `url('${me.bg}')`); } else { b.classList.remove('has-bg'); b.style.removeProperty('--ubg'); } }
+function applyTheme() { applyDark(); const b = document.body; if (me?.bg && b.classList.contains('shell')) { b.classList.add('has-bg'); b.style.setProperty('--ubg', `url('${me.bg}')`); } else { b.classList.remove('has-bg'); b.style.removeProperty('--ubg'); } }
 async function loadSearch() { if (!sdata) { const [b, u] = await Promise.all([api('GET', 'books'), me.role === 'admin' ? api('GET', 'users') : []]); sdata = { b, u }; } return sdata; }
 async function gsearch(q) {
   const box = $('#gsr'); if (!box) return; q = q.trim();
@@ -452,7 +453,7 @@ A.export = async () => {
 A.revoke = () => D('dlg', 'Sign out other devices', 'logout', '<p>You will stay signed in here. Every other phone, tablet or computer will be signed out.</p><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button type="button" class="btn" data-a="revokeok">SIGN OUT OTHERS</button></div>');
 A.revokeok = async () => { const r = await api('POST', 'sessions'); $('#dlg').close(); flash(r.message); };
 A.delacc = () => D('dlg', 'Delete my account', 'trash', '<form data-f="delacc"><p>This permanently deletes your account and loan history. It cannot be undone.</p><div class="fields"><input type="password" name="password" placeholder="Enter your password" aria-label="Password" autocomplete="current-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn danger">DELETE ACCOUNT</button></div></form>');
-F.delacc = async d => { const r = await api('DELETE', 'profile', d); $('#dlg').close(); me = null; go('/login'); setTimeout(() => flash(r.message), 700); };
+F.delacc = async d => { const r = await api('POST', 'profile/delete', d); $('#dlg').close(); me = null; go('/login'); setTimeout(() => flash(r.message), 700); };
 const IMGT = { avatar: ['Profile photo', 'Shown next to your name.'], banner: ['Banner', 'Top of your profile and dashboard (wide).'], bg: ['Background image', 'Behind the green frame of every page.'] };
 A['set-img'] = t => { const k = t.dataset.k; D('dlg', IMGT[k][0], 'image', imgCard(k, IMGT[k][0], IMGT[k][1]).replace('class="card dsc"', 'class="dsc inner"')); };
 A['set-name'] = () => D('dlg', 'Name', 'edit', `<form data-f="pname"><div class="fields"><input name="name" value="${esc(me.name)}" maxlength="80" aria-label="Name" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">SAVE</button></div></form>`);

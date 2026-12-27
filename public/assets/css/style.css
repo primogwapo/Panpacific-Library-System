@@ -533,26 +533,34 @@ body.shell.has-bg::before{background:linear-gradient(rgba(6,42,25,.62),rgba(6,42
 html.dark body.shell{color-scheme:dark;--ink:#e6f1ea;--mut:#9bb5a6;--g900:#e3f3ea;--g800:#a9dcbd;--g600:#46c47f;--g200:#2c4a3a;--g100:#1f3629;--g50:#17271e;--bg:#0b130f;--white:#0f1a14;--line:#27392f}
 html.dark body.shell::before{background:radial-gradient(900px 600px at 0% 0%,rgba(20,90,53,.5),transparent 60%),linear-gradient(160deg,#08281a,#051a10 60%,#030f09)}
 html.dark body.shell.has-bg::before{background:linear-gradient(rgba(3,15,9,.78),rgba(3,15,9,.78)),var(--ubg) center/cover no-repeat}
-html.dark .wrap,html.dark .top{background:#0f1a14}
-html.dark main{background:radial-gradient(800px 380px at 100% 0%,rgba(35,144,79,.12),transparent 70%),#0f1a14}
-html.dark .card,html.dark .stat,html.dark .bigcard,html.dark .tablecard,html.dark .theme{background:linear-gradient(145deg,#16271e,#111e17);border-color:rgba(255,255,255,.07);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-html.dark .theme.on{border-color:#3fbf78}
-html.dark .tp.dark{border-color:rgba(255,255,255,.15)}
-html.dark dialog{background:rgba(18,32,25,.97);color:var(--ink)}
-html.dark .gs input,html.dark .fields input,html.dark .fields select,html.dark .search input{background:#16271e;color:var(--ink);border-color:rgba(255,255,255,.1)}
-html.dark .gs input:focus{background:#1b3126}
-html.dark .bell,html.dark .circ,html.dark .datechip{background:#16271e;border-color:rgba(255,255,255,.1);color:var(--g900)}
-html.dark .np,html.dark .gsr{background:#16271e;border-color:rgba(255,255,255,.1)}
-html.dark .seg.on{background:#2a4637;color:#fff;box-shadow:none}
-html.dark .cd.today{background:#23904f;color:#fff}
-html.dark .tip{background:#2a4637}
-html.dark .sw{background:#34493d}html.dark .sw.on{background:#23904f}
-html.dark .areac line{stroke:#27392f}html.dark .gauge>path:first-child{stroke:#27392f}
-html.dark .chip.bad{background:#4a2018;color:#ffb4a5}html.dark .note.warn{background:#3a2a14;color:#f0c27a}
-html.dark .sico.lime{background:#3c4a14;color:#d7f56a}
-html.dark .srow.danger .sico{background:#4a2018;color:#ffb4a5}
-html.dark table td,html.dark table th{color:var(--ink)}
-html.dark tbody tr:hover td{background:#16271e}
-html.dark .stc:hover,html.dark .lc .li:hover{box-shadow:0 18px 40px rgba(0,0,0,.5)}
-@media (min-width:761px) and (pointer:fine), (min-width:1367px){html.dark .side nav a.on,html.dark .side nav a.on:hover{color:#0b3d24}}
-@media (max-width:760px), (pointer:coarse) and (max-width:1366px){html.dark .side{background:rgba(22,39,30,.94)}}
+html.dark body.shell .wrap,html.dark body.shell .top{background:#0f1a14}
+html.dark body.shell main{background:radial-gradient(800px 380px at 100% 0%,rgba(35,144,79,.12),transparent 70%),#0f1a14}
+html.dark body.shell .card,html.dark body.shell .stat,html.dark body.shell .bigcard,html.dark body.shell .tablecard,html.dark body.shell .theme{background:linear-gradient(145deg,#16271e,#111e17);border-color:rgba(255,255,255,.07);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+html.dark body.shell .theme.on{border-color:#3fbf78}
+html.dark body.shell .tp.dark{border-color:rgba(255,255,255,.15)}
+html.dark body.shell dialog{background:rgba(18,32,25,.97);color:var(--ink)}
+html.dark body.shell .gs input,html.dark body.shell .fields input,html.dark body.shell .fields select,html.dark body.shell .search input{background:#16271e;color:var(--ink);border-color:rgba(255,255,255,.1)}
+html.dark body.shell .gs input:focus{background:#1b3126}
+html.dark body.shell .bell,html.dark body.shell .circ,html.dark body.shell .datechip{background:#16271e;border-color:rgba(255,255,255,.1);color:var(--g900)}
+html.dark body.shell .np,html.dark body.shell .gsr{background:#16271e;border-color:rgba(255,255,255,.1)}
+html.dark body.shell .seg.on{background:#2a4637;color:#fff;box-shadow:none}
+html.dark body.shell .cd.today{background:#23904f;color:#fff}
+html.dark body.shell .tip{background:#2a4637}
+html.dark body.shell .sw{background:#34493d}html.dark body.shell .sw.on{background:#23904f}
+html.dark body.shell .areac line{stroke:#27392f}html.dark body.shell .gauge>path:first-child{stroke:#27392f}
+html.dark body.shell .chip.bad{background:#4a2018;color:#ffb4a5}html.dark body.shell .note.warn{background:#3a2a14;color:#f0c27a}
+html.dark body.shell .sico.lime{background:#3c4a14;color:#d7f56a}
+html.dark body.shell .srow.danger .sico{background:#4a2018;color:#ffb4a5}
+html.dark body.shell table td,html.dark body.shell table th{color:var(--ink)}
+html.dark body.shell tbody tr:hover td{background:#16271e}
+html.dark body.shell .stc:hover,html.dark body.shell .lc .li:hover{box-shadow:0 18px 40px rgba(0,0,0,.5)}
+@media (max-width:760px), (pointer:coarse) and (max-width:1366px){html.dark body.shell .side{background:rgba(22,39,30,.94)}}
+
+/* dark theme: the active tab melts into the dark panel instead of staying white */
+@media (min-width:761px) and (pointer:fine), (min-width:1367px){
+  html.dark body.shell .side nav .ind{background:#0f1a14}
+  html.dark body.shell .side nav .ind::before{background:radial-gradient(circle at 0 0,transparent 16px,#0f1a14 16.5px)}
+  html.dark body.shell .side nav .ind::after{background:radial-gradient(circle at 0 100%,transparent 16px,#0f1a14 16.5px)}
+  html.dark body.shell .side nav a.on,html.dark body.shell .side nav a.on:hover{color:#e3f3ea}
+}
+body.shell .btn.danger:not(.grey):not(.ghost),dialog .btn.danger:not(.grey):not(.ghost){background:linear-gradient(180deg,#e0533c,#b4361f);border-color:#b4361f;box-shadow:0 8px 18px rgba(180,54,31,.28),inset 0 1px 0 rgba(255,255,255,.25)}

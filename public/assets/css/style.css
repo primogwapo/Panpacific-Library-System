@@ -702,3 +702,13 @@ html body .pc-contents th,html body .pc-contents td{color:#fff;background:transp
 .pc-det h4{-webkit-line-clamp:3;font-size:13px}
 @media (hover:hover){.pc-inside:hover{height:280px}}
 @media (max-width:760px){.pc{aspect-ratio:auto}.pc-top,.pc-inside.open{height:200px}.pc-bottom{height:180px}}
+
+/* ===== same text colors on every device and theme ===== */
+:root{color-scheme:only light}
+html.dark,html.dark body.shell{color-scheme:only dark}
+.pc-left .pc-det,.pc-left .pc-det h4,.pc-left .pc-det p,.pc-left .pc-det small{color:#11271a;background:transparent}
+html.dark .pc,html.dark .pc-left{background:#16271e}
+html.dark .pc-top{background:#1f3629}
+html.dark .pc-inside{background:#23904f}
+html.dark .pc-buy{background:#1d3328;color:#e6f1ea}
+html.dark .pc-left .pc-det,html.dark .pc-left .pc-det h4,html.dark .pc-left .pc-det p,html.dark .pc-left .pc-det small{color:#e6f1ea}

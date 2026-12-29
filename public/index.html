@@ -56,6 +56,13 @@ body.public::before{content:"";position:fixed;inset:0;z-index:-1;
   background:linear-gradient(rgba(6,42,25,.35),rgba(6,42,25,.55)),url(assets/images/login-background.jpg) center/cover no-repeat}
 body.public .cf h3{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
 body.public .pubfoot{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
+
+/* carousel arrows at the far left and right */
+.cf{display:grid;grid-template-columns:minmax(0,1fr)}
+.cf>h3{grid-area:1/1}
+.cf>.cf-stage{grid-area:2/1}
+.cf>.cf-nav{grid-area:2/1;align-self:center;justify-content:space-between;position:relative;z-index:20;pointer-events:none}
+.cf-nav .btn{pointer-events:auto;width:46px;height:46px;padding:0;border-radius:50%;font-size:24px}
 </style>
 </head>
 <body>

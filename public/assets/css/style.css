@@ -712,3 +712,15 @@ html.dark .pc-top{background:#1f3629}
 html.dark .pc-inside{background:#23904f}
 html.dark .pc-buy{background:#1d3328;color:#e6f1ea}
 html.dark .pc-left .pc-det,html.dark .pc-left .pc-det h4,html.dark .pc-left .pc-det p,html.dark .pc-left .pc-det small{color:#e6f1ea}
+
+/* ===== info panel table: no white boxes on small screens ===== */
+html body .pc-contents table{display:table}
+html body .pc-contents table tbody{display:table-row-group}
+html body .pc-contents table tbody tr{display:table-row;background:transparent!important;box-shadow:none!important;padding:0;margin:0;border-radius:0}
+html body .pc-contents table tbody tr th,html body .pc-contents table tbody tr td{display:table-cell;background:transparent!important;color:#fff!important;text-align:left;white-space:normal;padding:3px 0;border:0}
+html body .pc-contents table tbody tr td::before{content:none}
+
+/* ===== remove the vertical "Panpacific Library" strip ===== */
+.band{display:none!important}
+.withband{grid-template-columns:minmax(0,1fr)!important}
+.pc{overflow:clip}

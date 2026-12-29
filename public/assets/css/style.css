@@ -591,3 +591,29 @@ html.dark body.shell .stc:hover,html.dark body.shell .lc .li:hover{box-shadow:0 
   html body.shell .side .ic{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 }
 body.shell .btn.danger:not(.grey):not(.ghost),dialog .btn.danger:not(.grey):not(.ghost){background:linear-gradient(180deg,#e0533c,#b4361f);border-color:#b4361f;box-shadow:0 8px 18px rgba(180,54,31,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* ===== dark mode fixes ===== */
+html.dark body.shell .tabs a.on{background:#23904f;color:#fff}
+html.dark body.shell .band{background:#16271e;color:#e6f1ea}
+
+@media (max-width:760px){
+  html.dark body.shell .tablecard{background:transparent;border:0;box-shadow:none}
+  html.dark body.shell tbody tr,
+  html.dark body.shell td.empty{background:#16271e;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  html.dark body.shell td.l{color:#fff;border-bottom-color:#2c4a3a}
+}
+
+/* ===== smaller glass bar ===== */
+@media (max-width:760px), (pointer:coarse) and (max-width:1366px){
+  html body.shell{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  html body.shell .side,
+  html.dark body.shell .side{
+    height:54px;
+    padding:0 6px;
+    width:min(400px,calc(100% - 40px));
+    bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+  html body.shell .side nav a,
+  html body.shell .side .out{height:42px;min-height:42px;padding:0}
+  html body.shell .side .ic{width:22px;height:22px}
+}

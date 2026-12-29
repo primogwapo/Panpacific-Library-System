@@ -113,10 +113,10 @@ addEventListener('pointerup', e => { if (cfX !== null && Math.abs(e.clientX - cf
 V.browse = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => a.title.localeCompare(b.title)), inn = !!me;
   cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(b => `<tr><td data-l="ID">${b.id}</td><td class="l">${thumb(b)}${esc(b.title)}</td><td data-l="Author">${esc(b.author)}</td><td data-l="Type">${esc(b.category)}</td><td data-l="Language">${esc(b.language)}</td><td data-l="Availability">${avail(b)}</td>${inn ? `<td data-l="Add to Cart">${b.available > 0 ? `<input type="checkbox" class="chk" value="${b.id}" aria-label="Add ${esc(b.title)} to cart">` : ''}</td>` : ''}</tr>`).join('') || empty(inn ? 7 : 6, 'No books found.');
-  return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Search the catalog. Sign in to borrow books.</p></div>`)
+  return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Sign in to search the catalog and borrow books.</p></div>`)
     + carousel(bs)
-    + titlebar(inn ? 'Library Books' : 'Library catalog', (inn ? `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire</button>` : '') + search('Search by ID or title'))
-    + band(tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('Type')}${th('Language')}${th('Availability')}${inn ? th('Add to Cart') : ''}`, cur('')));
+    + (inn ? titlebar('Library Books', `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire</button>` + search('Search by ID or title'))
+    + band(tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('Type')}${th('Language')}${th('Availability')}${th('Add to Cart')}`, cur(''))) : '');
 };
 
 V.catalog = async t => {

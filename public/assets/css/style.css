@@ -750,3 +750,6 @@ html.dark .pc-admin .pc-det{color:#e6f1ea}
 .rsv-btns{display:flex;gap:8px;margin-top:auto}
 .rsv-btns .rsv-x{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 html body .rsv-btns .btn.rsv-x{background:var(--g100);color:var(--g900)}
+
+/* keep the sliding tick inside the green panel */
+.pc-right{overflow:hidden}

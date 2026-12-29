@@ -127,7 +127,7 @@ V.browse = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => a.title.localeCompare(b.title)), inn = !!me;
   cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(bookCard).join('') || '<p class="pnone">No books found.</p>';
   return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Sign in to search the catalog and borrow books.</p></div>`)
-    + carousel(bs)
+    + (inn ? '' : carousel(bs))
     + (inn ? titlebar('Library Books', `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire <span id="cartn">${cart.size ? `(${cart.size})` : ''}</span></button>` + search('Search by ID or title'))
     + `<div class="pgrid" id="tb">${cur('')}</div>` : '');
 };

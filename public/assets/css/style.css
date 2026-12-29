@@ -643,3 +643,12 @@ body.public .cf-card{width:260px;height:420px;transform:translateX(calc(-50% + v
 body.public .cf-img,body.public .cf-img img{height:250px;max-height:250px}
 body.public .cf-img img{height:auto;max-width:180px}
 @media (max-width:760px){body.public .cf-card{width:230px;transform:translateX(calc(-50% + var(--d) * 70px)) scale(calc(1 - var(--ad) * .15))}}
+
+/* ===== long titles: show in full, cover gives up the space ===== */
+.cf-card h4,.cf-card p,.cf-card small{flex-shrink:0;max-width:100%;overflow-wrap:anywhere}
+.cf-card h4{display:block;overflow:visible}
+.cf-card .cf-img,body.public .cf-card .cf-img{flex:1 1 0;min-height:0;height:auto;width:100%;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.cf-card .cf-img img,body.public .cf-card .cf-img img{width:100%;height:100%;max-height:100%;object-fit:contain;box-shadow:none}
+.cf-desc{justify-content:flex-start;overflow-y:auto}
+.cf-desc>:first-child{margin-top:auto}
+@media (max-width:760px){.pubbar .btn{white-space:nowrap;padding-left:12px;padding-right:12px}.pubbar .brand{font-size:13px}}

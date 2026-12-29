@@ -17,7 +17,7 @@ IC.lock = '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 
 IC.download = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>';
 IC.sliders = '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>';
 IC.key = '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>';
-const logo = big => `<div class="logo${big ? ' big' : ''}"><img class="lgd lg-c" src="assets/images/favicon.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/favicon.png?v=2" alt=""><span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
+const logo = big => `<div class="logo${big ? ' big' : ''}"><img class="lgd lg-c" src="assets/images/logo.png?v=2" alt=""><img class="lgd lg-w" src="assets/images/favicon.png?v=2" alt=""><span class="wm">Panpacific University</span><span class="sub">LIBRARY</span></div>`;
 const api = async (m, u, b) => {
   const o = { method: m, credentials: 'same-origin', headers: {} };
   if (m !== 'GET') { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(b ?? {}); }

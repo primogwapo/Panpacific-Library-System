@@ -116,7 +116,7 @@ const cartIco = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"
 const bookCard = b => `<article class="pc${cart.has(b.id) ? ' clicked' : ''}">
 <div class="pc-top">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ic('books', 48)}</div>
 <div class="pc-bottom">
-  <div class="pc-left"><div class="pc-det"><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available > 0 ? `${b.available}/${b.copies} available` : 'Borrowed'}</small></div>
+  <div class="pc-left"><div class="pc-det"><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p>${b.description ? `<p class="pc-short">${esc(b.description)}</p>` : ""}<small>${b.available > 0 `${b.available}/${b.copies} available` : 'Borrowed'}</small></div>
     <button type="button" class="pc-buy" data-a="pc-add" data-id="${b.id}" aria-label="Add ${esc(b.title)} to cart"${b.available > 0 ? '' : ' disabled'}>${cartIco('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01M13 8v5M10.5 10.5h5')}</button></div>
   <div class="pc-right"><div class="pc-done">${cartIco('M5 12l5 5 9-10')}</div><div class="pc-det"><h4>${esc(b.title)}</h4><p>Added to your cart</p></div>
     <button type="button" class="pc-remove" data-a="pc-remove" data-id="${b.id}" aria-label="Remove ${esc(b.title)} from cart">${cartIco('M6 6l12 12M18 6L6 18')}</button></div>

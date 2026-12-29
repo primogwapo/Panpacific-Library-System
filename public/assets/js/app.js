@@ -268,9 +268,14 @@ V.settings = async b => {
 
 V.books = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => b.id - a.id);
-  cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(b => `<tr><td data-l="ID">${b.id}</td><td class="l">${thumb(b)}${esc(b.title)}</td><td data-l="Author">${esc(b.author)}</td><td data-l="ISBN">${esc(b.isbn)}</td><td data-l="Type">${esc(b.category)}</td><td data-l="Language">${esc(b.language)}</td><td data-l="Availability">${avail(b)}</td><td data-l="Action"><span class="act">${acts(b.id)}</span></td></tr>`).join('') || empty(8, 'No books found.');
+  const card = b => `<article class="pc pc-admin">
+<div class="pc-top">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ic('books', 48)}</div>
+<div class="pc-det"><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available > 0 ? `${b.available}/${b.copies} available` : 'Borrowed'}</small></div>
+<div class="pc-acts">${acts(b.id)}</div>
+<div class="pc-inside" data-a="pc-info" tabindex="0" role="button" aria-label="About ${esc(b.title)}"><span class="pc-icon">i</span><div class="pc-contents"><p>${esc(b.description || ABOUT[b.title] || 'No description yet.')}</p><table><tbody><tr><th>Category</th><th>Language</th></tr><tr><td>${esc(b.category)}</td><td>${esc(b.language)}</td></tr><tr><th>Book ID</th><th>ISBN</th></tr><tr><td>${b.id}</td><td>${esc(b.isbn || '—')}</td></tr></tbody></table></div></div></article>`;
+  cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(card).join('') || '<p class="pnone">No books found.</p>';
   return titlebar('Book Management', `<button class="btn" data-a="add">${ic('plus', 14)} Add Book</button>` + search('Search by ID, title or author'))
-    + tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('ISBN')}${th('Type')}${th('Language')}${th('Availability')}${th('Action')}`, cur(''));
+    + `<div class="pgrid" id="tb">${cur('')}</div>`;
 };
 
 V.users = async () => {

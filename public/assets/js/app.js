@@ -110,13 +110,26 @@ function cfShow(i) {
 }
 addEventListener('pointerdown', e => { cfSwiped = false; cfX = e.target.closest?.('.cf-stage') ? e.clientX : null; });
 addEventListener('pointerup', e => { if (cfX !== null && Math.abs(e.clientX - cfX) > 40) cfSwiped = true, cfShow(cfAt + (e.clientX < cfX ? 1 : -1)); cfX = null; });
+/* ---------- book cards with cart ---------- */
+const cart = new Set();
+const cartIco = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const bookCard = b => `<article class="pc${cart.has(b.id) ? ' clicked' : ''}">
+<div class="pc-top">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ic('books', 48)}</div>
+<div class="pc-bottom">
+  <div class="pc-left"><div class="pc-det"><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available > 0 ? `${b.available}/${b.copies} available` : 'Borrowed'}</small></div>
+    <button type="button" class="pc-buy" data-a="pc-add" data-id="${b.id}" aria-label="Add ${esc(b.title)} to cart"${b.available > 0 ? '' : ' disabled'}>${cartIco('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01M13 8v5M10.5 10.5h5')}</button></div>
+  <div class="pc-right"><div class="pc-done">${cartIco('M5 12l5 5 9-10')}</div><div class="pc-det"><h4>${esc(b.title)}</h4><p>Added to your cart</p></div>
+    <button type="button" class="pc-remove" data-a="pc-remove" data-id="${b.id}" aria-label="Remove ${esc(b.title)} from cart">${cartIco('M6 6l12 12M18 6L6 18')}</button></div>
+</div>
+<div class="pc-inside" data-a="pc-info" tabindex="0" role="button" aria-label="About ${esc(b.title)}"><span class="pc-icon">i</span><div class="pc-contents"><p>${esc(b.description || ABOUT[b.title] || 'No description yet.')}</p><table><tr><th>Category</th><th>Language</th></tr><tr><td>${esc(b.category)}</td><td>${esc(b.language)}</td></tr><tr><th>Book ID</th><th>Copies</th></tr><tr><td>${b.id}</td><td>${b.copies}</td></tr></table></div></div></article>`;
+const cartCount = () => { const n = $('#cartn'); if (n) n.textContent = cart.size ? `(${cart.size})` : ''; };
 V.browse = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => a.title.localeCompare(b.title)), inn = !!me;
-  cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(b => `<tr><td data-l="ID">${b.id}</td><td class="l">${thumb(b)}${esc(b.title)}</td><td data-l="Author">${esc(b.author)}</td><td data-l="Type">${esc(b.category)}</td><td data-l="Language">${esc(b.language)}</td><td data-l="Availability">${avail(b)}</td>${inn ? `<td data-l="Add to Cart">${b.available > 0 ? `<input type="checkbox" class="chk" value="${b.id}" aria-label="Add ${esc(b.title)} to cart">` : ''}</td>` : ''}</tr>`).join('') || empty(inn ? 7 : 6, 'No books found.');
+  cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(bookCard).join('') || '<p class="pnone">No books found.</p>';
   return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Sign in to search the catalog and borrow books.</p></div>`)
     + carousel(bs)
-    + (inn ? titlebar('Library Books', `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire</button>` + search('Search by ID or title'))
-    + band(tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('Type')}${th('Language')}${th('Availability')}${th('Add to Cart')}`, cur(''))) : '');
+    + (inn ? titlebar('Library Books', `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire <span id="cartn">${cart.size ? `(${cart.size})` : ''}</span></button>` + search('Search by ID or title'))
+    + `<div class="pgrid" id="tb">${cur('')}</div>` : '');
 };
 
 V.catalog = async t => {
@@ -358,7 +371,7 @@ function tick() {
 
 /* ---------- actions (buttons) ---------- */
 const ent = () => R()[0], A = {};
-A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); me = null; go('/browse'); };
+A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); cart.clear(); me = null; go('/browse'); };
 A.gear = (t, e, force) => D('dlg', 'Change Credentials', 'gear', (force ? '<p style="margin:0 0 12px;font-size:13px">Your password was reset. Please choose a new password.</p>' : '') + `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="6" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
 A.forgot = (t, e) => {
   e.preventDefault(); const em = $('.p-login input[name=email]')?.value || '';
@@ -373,12 +386,15 @@ A.resetok = async t => {
 };
 A.copytmp = async t => { try { await navigator.clipboard.writeText(t.dataset.p); flash('Copied.'); } catch { flash('Select the password and copy it.', 1); } };
 A.acquire = async () => {
-  const ids = $$('.chk:checked').map(x => +x.value);
+  const ids = [...cart];
   if (!ids.length) return flash('Tick at least one book to acquire.', 1);
-  const r = await api('POST', 'borrow', { ids }); await render(); flash(r.message);
+  const r = await api('POST', 'borrow', { ids }); cart.clear(); await render(); flash(r.message);
 };
 A['cf-step'] = t => cfShow(cfAt + +t.dataset.v);
 A['cf-go'] = t => { if (cfSwiped) return; if (t.hasAttribute('data-mid')) t.classList.toggle('show'); else cfShow(+t.dataset.i); };
+A['pc-info'] = t => t.classList.toggle('open');
+A['pc-add'] = t => { cart.add(+t.dataset.id); t.closest('.pc').classList.add('clicked'); cartCount(); };
+A['pc-remove'] = t => { cart.delete(+t.dataset.id); t.closest('.pc').classList.remove('clicked'); cartCount(); };
 A.return = async t => { const r = await api('POST', 'return/' + t.dataset.id); await render(); flash(r.message); };
 A['view-loan'] = t => { const r = cache.l.find(x => x.id == t.dataset.id), adm = me.role === 'admin'; D('dlg', 'Loan Details', 'catalog', (r.cover ? `<img class="vcov" src="${esc(r.cover)}" alt="">` : '') + dl([['Loan ID', pad(r.id)], ['Book', r.title], ['Author', r.author], ['Type', r.category], ['Language', r.language], ...adm ? [['Member', r.name]] : [], ['Borrowed', d16(r.borrowed_at)], ['Due date', r.due_date], ['Status', r.state], ['Returned', d16(r.returned_at)]])); };
 A.add = () => ent() === 'books' ? D('dlg', 'Add Book', 'books', bookForm()) : D('dlg', 'Add User', 'users', userForm());

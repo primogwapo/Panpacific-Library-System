@@ -738,3 +738,15 @@ html body .pc-contents table tbody tr td::before{content:none}
 html.dark .pc-admin{background:#16271e}
 html.dark .pc-admin .pc-det{color:#e6f1ea}
 .pc{overflow:clip}
+
+/* ===== pickup requests ===== */
+.rsv{margin-bottom:20px}.rsv h2{font-size:17px;color:var(--g900);margin-bottom:10px}
+#rsvq{width:100%;max-width:380px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--white);color:var(--ink)}
+.rsv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rsv-card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--white);color:var(--ink);font-size:13px}
+.rsv-card[hidden]{display:none}.rsv-card p{margin:0}
+.rsv-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.rsv-head b{font-size:20px;letter-spacing:1px}
+.rsv-st{font-size:11px;padding:3px 10px;border-radius:99px;background:#fdecc8;color:#6b4a00}.rsv-st.ready{background:#d6eadd;color:#0b3d24}
+.rsv-btns{display:flex;gap:8px;margin-top:auto}
+.rsv-btns .rsv-x{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+html body .rsv-btns .btn.rsv-x{background:var(--g100);color:var(--g900)}

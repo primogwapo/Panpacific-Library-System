@@ -728,4 +728,13 @@ html body .pc-contents table tbody tr td::before{content:none}
 .pc-det p.pc-short{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;opacity:.85}
 .pc-bottom{height:180px}
 @media (max-width:760px){.pc-bottom{height:230px}}
+
+/* ===== admin book cards ===== */
+.pc-admin{display:flex;flex-direction:column;background:#f4f4f4}
+.pc-admin .pc-top{flex-shrink:0}
+.pc-admin .pc-det{flex:1;min-height:110px;color:#11271a}
+.pc-acts{display:flex;justify-content:space-around;align-items:center;padding:8px;border-top:1px solid rgba(0,0,0,.1)}
+.pc-acts .ico svg{width:20px;height:20px}
+html.dark .pc-admin{background:#16271e}
+html.dark .pc-admin .pc-det{color:#e6f1ea}
 .pc{overflow:clip}

@@ -72,6 +72,7 @@ const bookForm = (b = {}) => `<form data-f="book"><input type="hidden" name="id"
 <div class="cov"><span id="cv">${thumb(b)}</span><div class="btns"><button type="button" class="btn sm" data-a="cv-pick">${ic('plus', 14)} Image</button><button type="button" class="btn sm grey" data-a="cv-edit">${ic('edit', 14)} Edit</button><button type="button" class="btn sm grey" data-a="cv-del" aria-label="Remove image">${ic('trash', 14)}</button></div><input type="file" id="cf" accept="image/*" hidden></div>
 <input name="title" placeholder="Title" aria-label="Title" value="${esc(b.title)}" required><input name="author" placeholder="Author" aria-label="Author" value="${esc(b.author)}" required>
 <div class="two"><input name="isbn" placeholder="ISBN" aria-label="ISBN" value="${esc(b.isbn)}"><input name="category" placeholder="Category" aria-label="Category" value="${esc(b.category)}"></div>
+<textarea name="description" placeholder="Description" aria-label="Description" rows="3" maxlength="400">${esc(b.description)}</textarea>
 <div class="two"><input name="language" placeholder="Language" aria-label="Language" value="${esc(b.language || 'English')}"><label class="lbl">Quantity<input type="number" name="copies" min="1" value="${b.copies || 1}" required></label></div></div>
 <div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">${b.id ? 'UPDATE' : 'ADD'}</button></div></form>`;
 
@@ -83,10 +84,37 @@ const userForm = (x = {}, edit) => `<form data-f="user"><input type="hidden" nam
 
 /* ---------- views ---------- */
 const V = {};
+/* ---------- featured books: coverflow carousel ---------- */
+const ABOUT = {
+  'Introduction to Algorithms': 'A thorough guide to designing and analyzing algorithms, from sorting to graphs.',
+  'Computer Networking: A Top-Down Approach': 'Explains networks starting from applications and working down to the physical links.',
+  'Automate the Boring Stuff with Python': 'Beginner-friendly Python projects that automate everyday computer tasks.',
+  'Clean Code': 'Practical principles for writing readable, maintainable code.',
+  'Database System Concepts': 'Covers database design, SQL, transactions and how database systems work.',
+  'Computer System Architecture': 'Introduces digital logic, processor organization and memory.',
+  'Computer Fundamentals': 'An overview of hardware, software and basic computing concepts.',
+  'CompTIA Security+ Get Certified Get Ahead': 'A study guide for the Security+ exam with practice questions.',
+  'Designing Data-Intensive Applications': 'How to build reliable, scalable systems that handle lots of data.',
+  'Code Complete': 'A practical handbook on software construction and good coding habits.'
+};
+let cfAt = 0, cfX = null, cfSwiped = false;
+const carousel = bs => {
+  const f = [...bs].sort((a, b) => !!b.cover - !!a.cover).slice(0, 7); if (!f.length) return '';
+  cfAt = Math.floor(f.length / 2);
+  return `<section class="cf" aria-roledescription="carousel" aria-label="Featured books"><h3>Featured Books</h3><div class="cf-stage">${f.map((b, i) => `<article class="cf-card" tabindex="0" data-a="cf-go" data-i="${i}" ${cfPos(i, f.length)}><div class="cf-img">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : ic('books', 48)}</div><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available}/${b.copies} available</small><div class="cf-desc"><strong>${esc(b.title)}</strong><p>${esc(b.description || ABOUT[b.title] || 'No description yet.')}</p></div></article>`).join('')}</div><div class="cf-nav"><button type="button" class="btn" data-a="cf-step" data-v="-1" aria-label="Previous book">&lsaquo;</button><button type="button" class="btn" data-a="cf-step" data-v="1" aria-label="Next book">&rsaquo;</button></div></section>`;
+};
+function cfPos(i, n) { let d = (i - cfAt + n) % n; if (d > n / 2) d -= n; return `style="--d:${d};--ad:${Math.abs(d)};z-index:${10 - Math.abs(d)}"${Math.abs(d) > 2 ? ' data-far' : ''}${d ? '' : ' data-mid'}`; }
+function cfShow(i) {
+  const c = $$('.cf-card'), n = c.length; cfAt = (i + n) % n;
+  c.forEach((e, k) => { let d = (k - cfAt + n) % n; if (d > n / 2) d -= n; e.style.setProperty('--d', d); e.style.setProperty('--ad', Math.abs(d)); e.style.zIndex = 10 - Math.abs(d); e.toggleAttribute('data-far', Math.abs(d) > 2); e.toggleAttribute('data-mid', !d); e.classList.remove('show'); });
+}
+addEventListener('pointerdown', e => { cfSwiped = false; cfX = e.target.closest?.('.cf-stage') ? e.clientX : null; });
+addEventListener('pointerup', e => { if (cfX !== null && Math.abs(e.clientX - cfX) > 40) cfSwiped = true, cfShow(cfAt + (e.clientX < cfX ? 1 : -1)); cfX = null; });
 V.browse = async () => {
   const bs = cache.b = (await api('GET', 'books')).sort((a, b) => a.title.localeCompare(b.title)), inn = !!me;
   cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(b => `<tr><td data-l="ID">${b.id}</td><td class="l">${thumb(b)}${esc(b.title)}</td><td data-l="Author">${esc(b.author)}</td><td data-l="Type">${esc(b.category)}</td><td data-l="Language">${esc(b.language)}</td><td data-l="Availability">${avail(b)}</td>${inn ? `<td data-l="Add to Cart">${b.available > 0 ? `<input type="checkbox" class="chk" value="${b.id}" aria-label="Add ${esc(b.title)} to cart">` : ''}</td>` : ''}</tr>`).join('') || empty(inn ? 7 : 6, 'No books found.');
   return (inn ? '' : `<div class="hero"><h2>${SITE}</h2><p>Search the catalog. Sign in to borrow books.</p></div>`)
+    + carousel(bs)
     + titlebar(inn ? 'Library Books' : 'Library catalog', (inn ? `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire</button>` : '') + search('Search by ID or title'))
     + band(tbl(`${th('ID')}${th('Title', 1)}${th('Author')}${th('Type')}${th('Language')}${th('Availability')}${inn ? th('Add to Cart') : ''}`, cur('')));
 };
@@ -349,6 +377,8 @@ A.acquire = async () => {
   if (!ids.length) return flash('Tick at least one book to acquire.', 1);
   const r = await api('POST', 'borrow', { ids }); await render(); flash(r.message);
 };
+A['cf-step'] = t => cfShow(cfAt + +t.dataset.v);
+A['cf-go'] = t => { if (cfSwiped) return; if (t.hasAttribute('data-mid')) t.classList.toggle('show'); else cfShow(+t.dataset.i); };
 A.return = async t => { const r = await api('POST', 'return/' + t.dataset.id); await render(); flash(r.message); };
 A['view-loan'] = t => { const r = cache.l.find(x => x.id == t.dataset.id), adm = me.role === 'admin'; D('dlg', 'Loan Details', 'catalog', (r.cover ? `<img class="vcov" src="${esc(r.cover)}" alt="">` : '') + dl([['Loan ID', pad(r.id)], ['Book', r.title], ['Author', r.author], ['Type', r.category], ['Language', r.language], ...adm ? [['Member', r.name]] : [], ['Borrowed', d16(r.borrowed_at)], ['Due date', r.due_date], ['Status', r.state], ['Returned', d16(r.returned_at)]])); };
 A.add = () => ent() === 'books' ? D('dlg', 'Add Book', 'books', bookForm()) : D('dlg', 'Add User', 'users', userForm());

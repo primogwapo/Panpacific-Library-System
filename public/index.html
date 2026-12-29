@@ -49,6 +49,13 @@ html body .pc-right{overflow:hidden}
 html body .pc-right:hover .pc-done,
 html body .pc-right:focus-within .pc-done{opacity:0;visibility:hidden}
 html body .pc-done{transition:transform .5s,opacity .2s,visibility .2s}
+
+/* guest page: same photo as sign in / sign up */
+body.public{background:transparent}
+body.public::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(rgba(6,42,25,.35),rgba(6,42,25,.55)),url(assets/images/login-background.jpg) center/cover no-repeat}
+body.public .cf h3{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
+body.public .pubfoot{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
 </style>
 </head>
 <body>

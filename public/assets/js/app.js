@@ -72,6 +72,7 @@ const bookForm = (b = {}) => `<form data-f="book"><input type="hidden" name="id"
 <div class="cov"><span id="cv">${thumb(b)}</span><div class="btns"><button type="button" class="btn sm" data-a="cv-pick">${ic('plus', 14)} Image</button><button type="button" class="btn sm grey" data-a="cv-edit">${ic('edit', 14)} Edit</button><button type="button" class="btn sm grey" data-a="cv-del" aria-label="Remove image">${ic('trash', 14)}</button></div><input type="file" id="cf" accept="image/*" hidden></div>
 <input name="title" placeholder="Title" aria-label="Title" value="${esc(b.title)}" required><input name="author" placeholder="Author" aria-label="Author" value="${esc(b.author)}" required>
 <div class="two"><input name="isbn" placeholder="ISBN" aria-label="ISBN" value="${esc(b.isbn)}"><input name="category" placeholder="Category" aria-label="Category" value="${esc(b.category)}"></div>
+<button type="button" class="btn sm grey" data-a="isbn-fill">Auto-fill from ISBN</button>
 <textarea name="description" placeholder="Description" aria-label="Description" rows="3" maxlength="400">${esc(b.description)}</textarea>
 <div class="two"><input name="language" placeholder="Language" aria-label="Language" value="${esc(b.language || 'English')}"><label class="lbl">Quantity<input type="number" name="copies" min="1" value="${b.copies || 1}" required></label></div></div>
 <div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">${b.id ? 'UPDATE' : 'ADD'}</button></div></form>`;
@@ -435,6 +436,30 @@ A['cv-pick'] = () => $('#cf').click();
 A['cv-edit'] = () => { const u = $('#dlg form').cover.value; u ? coverFrom(u) : $('#cf').click(); };
 A['cv-del'] = () => setCov('');
 
+
+/* book details from the ISBN (Open Library) */
+A['isbn-fill'] = async t => {
+  const f = t.closest('form'), el = f.elements, isbn = el.isbn.value.replace(/[^0-9Xx]/g, '');
+  if (isbn.length !== 10 && isbn.length !== 13) return flash('Enter a 10 or 13 digit ISBN first.', 1);
+  const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error(); return r.json(); };
+  t.disabled = true; t.textContent = 'Searching...';
+  try {
+    const data = (await get(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`))['ISBN:' + isbn];
+    if (!data) return flash('No book found for that ISBN. Please type the details.', 1);
+    if (data.title) el.title.value = data.title + (data.subtitle ? ': ' + data.subtitle : '');
+    if (data.authors) el.author.value = data.authors.map(a => a.name).join(', ');
+    let text = '';
+    try {
+      const ed = await get(`https://openlibrary.org/isbn/${isbn}.json`);
+      let d = ed.description;
+      if (!d && ed.works) d = (await get(`https://openlibrary.org${ed.works[0].key}.json`)).description;
+      text = String(d?.value || d || '').trim();
+    } catch { /* description is optional */ }
+    if (text) el.description.value = text.length > 400 ? text.slice(0, 397) + '...' : text;
+    flash(text ? 'Filled in. Check the details before saving.' : 'Filled in, but no description was found.');
+  } catch { flash('Could not reach the book database. Please try again.', 1); }
+  finally { t.disabled = false; t.textContent = 'Auto-fill from ISBN'; }
+};
 
 /* ---------- forms ---------- */
 const F = {};

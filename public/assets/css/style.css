@@ -652,3 +652,53 @@ body.public .cf-img img{height:auto;max-width:180px}
 .cf-desc{justify-content:flex-start;overflow-y:auto}
 .cf-desc>:first-child{margin-top:auto}
 @media (max-width:760px){.pubbar .btn{white-space:nowrap;padding-left:12px;padding-right:12px}.pubbar .brand{font-size:13px}}
+
+/* ===== book card grid ===== */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.pc{position:relative;overflow:hidden;aspect-ratio:3/5;border-radius:10px;background:#fff;color:#11271a;transform:scale(.95);transition:box-shadow .5s,transform .5s;box-shadow:0 2px 8px rgba(6,42,25,.12)}
+.pc:hover,.pc:focus-within{transform:scale(1);box-shadow:5px 20px 30px rgba(0,0,0,.2)}
+.pc-top{position:relative;height:75%;display:grid;place-items:center;background:#e9f4ed;color:#1b7443}
+.pc-top img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain}
+.pc-bottom{display:flex;width:200%;height:25%;transition:transform .5s}
+.pc.clicked .pc-bottom{transform:translateX(-50%)}
+.pc-left,.pc-right{position:relative;width:50%;height:100%}
+.pc-left{display:flex;background:#f4f4f4}
+.pc-det{flex:1;min-width:0;padding:10px 12px;overflow:hidden;overflow-wrap:anywhere}
+.pc-det h4{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc-det p,.pc-det small{display:block;font-size:12px;margin-top:3px}
+.pc svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .5s}
+.pc-buy,.pc-remove,.pc-done{width:30%;display:grid;place-items:center;border:0;padding:0}
+.pc-buy{background:#f1f1f1;color:#0b3d24;border-left:1px solid rgba(0,0,0,.1);cursor:pointer;transition:background .5s}
+.pc-buy:hover{background:#bfe0cc}
+.pc-buy:hover svg,.pc-remove:hover svg{transform:translateY(5px)}
+.pc-buy:disabled{opacity:.35;cursor:not-allowed}
+.pc-right{background:#23904f;color:#fff}
+.pc-right .pc-det{position:absolute;inset:0 0 0 30%}
+.pc-done,.pc-remove{position:absolute;left:0;height:100%;transition:transform .5s,background .5s}
+.pc-done{top:0;border-right:1px solid rgba(255,255,255,.3)}
+.pc-remove{top:100%;background:#bc3b59;color:#fff;cursor:pointer}
+.pc-remove:hover{background:#9b2847}
+.pc-right:hover .pc-done,.pc-right:hover .pc-remove,.pc-right:focus-within .pc-done,.pc-right:focus-within .pc-remove{transform:translateY(-100%)}
+.pc-inside{position:absolute;z-index:2;top:-60px;right:-60px;width:120px;height:120px;overflow:hidden;background:#0b3d24;color:#fff;border-radius:0 0 200px 200px;cursor:pointer;transition:all .5s,border-radius 1s}
+.pc-icon{position:absolute;left:24px;bottom:22px;font:italic 700 20px Georgia,serif;transition:opacity .3s}
+.pc-contents{height:100%;overflow-y:auto;padding:18px;opacity:0;transform:translateY(-100%);transition:opacity .2s,transform .8s;font-size:13px;line-height:1.5;text-align:left}
+.pc-contents table{width:100%;margin-top:14px;text-align:left;border-collapse:collapse}
+html body .pc-contents th,html body .pc-contents td{color:#fff;background:transparent;text-align:left;padding:3px 0;border:0}
+.pc-inside.open{top:0;right:0;width:100%;height:75%;border-radius:0}
+.pc-inside.open .pc-icon{opacity:0}
+.pc-inside.open .pc-contents{opacity:1;transform:none}
+@media (hover:hover){
+.pc-inside:hover{top:0;right:0;width:100%;height:75%;border-radius:0}
+.pc-inside:hover .pc-icon{opacity:0}
+.pc-inside:hover .pc-contents{opacity:1;transform:none}
+}
+.pnone{grid-column:1/-1;text-align:center;padding:30px;color:var(--mut)}
+@media (max-width:760px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pc{aspect-ratio:1/2}.pc-top{height:66%}.pc-bottom{height:34%}.pc-inside.open{height:66%}.pc-left{flex-direction:column}.pc-buy{width:100%;height:40px;flex-shrink:0;border-left:0}.pc-det{padding:8px}.pc-det h4{font-size:12px}.pc-contents{padding:10px;font-size:11px}}
+/* fixed card parts, so titles and availability are not cut */
+.pc{aspect-ratio:auto}
+.pc-top{height:280px}
+.pc-bottom{height:140px}
+.pc-inside.open{height:280px}
+.pc-det h4{-webkit-line-clamp:3;font-size:13px}
+@media (hover:hover){.pc-inside:hover{height:280px}}
+@media (max-width:760px){.pc{aspect-ratio:auto}.pc-top,.pc-inside.open{height:200px}.pc-bottom{height:180px}}

@@ -635,3 +635,11 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
 .fields textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:var(--white);color:var(--ink)}
 .cf-nav{display:flex;justify-content:center;gap:12px}
 @media (max-width:760px){.cf-card{width:200px;transform:translateX(calc(-50% + var(--d) * 70px)) scale(calc(1 - var(--ad) * .15))}}
+
+/* ===== public page: no boxed border, larger cards ===== */
+body.public .pubmain{max-width:1200px;background:transparent;border:0;box-shadow:none}
+body.public .cf-stage{height:450px}
+body.public .cf-card{width:260px;height:420px;transform:translateX(calc(-50% + var(--d) * 180px)) scale(calc(1 - var(--ad) * .13))}
+body.public .cf-img,body.public .cf-img img{height:250px;max-height:250px}
+body.public .cf-img img{height:auto;max-width:180px}
+@media (max-width:760px){body.public .cf-card{width:230px;transform:translateX(calc(-50% + var(--d) * 70px)) scale(calc(1 - var(--ad) * .15))}}

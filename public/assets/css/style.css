@@ -787,3 +787,6 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 /* ===== glass panel on the sign-in screen ===== */
 .authwrap .slider{background:rgba(11,61,36,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)}
 
+/* ===== favicon in the sidebar ===== */
+.side .logo img{content:url(../images/favicon.png);width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;box-sizing:border-box}
+

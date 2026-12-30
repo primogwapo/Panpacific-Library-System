@@ -829,3 +829,8 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 @media (max-width:760px){
   .authwrap .logo img.lg-w,.authwrap .logo img.lg-c{width:60px!important;height:60px!important;padding:4px;border-radius:14px;margin:12px auto 8px}
 }
+
+/* ===== even background all the way down on iPhone ===== */
+html:has(body.public){background:#04150e}
+body.public{background:transparent!important}
+body.public::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.92) 85%,#04150e),url(../images/login-background.jpg) center/cover no-repeat}

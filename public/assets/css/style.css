@@ -783,3 +783,7 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 
 /* ===== favicon on the sign-in screen ===== */
 .authwrap .logo img{content:url(../images/favicon.png);object-fit:contain;background:#fff;border-radius:18%;padding:8px;box-sizing:border-box;aspect-ratio:1;height:auto}
+
+/* ===== glass panel on the sign-in screen ===== */
+.authwrap .slider{background:rgba(11,61,36,.58);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.22)}
+

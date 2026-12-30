@@ -819,3 +819,8 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
   html body.shell .top .gs input,html body.shell .top .bell{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(6,42,25,.14)}
   html.dark body.shell .top .gs input,html.dark body.shell .top .bell{background:rgba(22,39,30,.7)}
 }
+
+/* ===== phone: logo lang sa public header ===== */
+@media (max-width:760px){
+  .pubbar .brand .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

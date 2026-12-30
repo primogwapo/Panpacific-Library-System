@@ -780,3 +780,6 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 /* ===== favicon as the public header logo ===== */
 .pubbar .brand img{content:url(../images/favicon.png);width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;box-sizing:border-box}
 .pubbar{padding-left:max(24px,env(safe-area-inset-left));box-sizing:border-box}
+
+/* ===== favicon on the sign-in screen ===== */
+.authwrap .logo img{content:url(../images/favicon.png);object-fit:contain;background:#fff;border-radius:18%;padding:8px;box-sizing:border-box;aspect-ratio:1;height:auto}

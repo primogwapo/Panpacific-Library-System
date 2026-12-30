@@ -26,11 +26,13 @@ async function addCover(id) {
     const img = crypto.randomBytes(8).toString('hex');
     await redis.set('img:' + img, { t: 'image/jpeg', b: buf.toString('base64') });
 
-    const latest = await redis.get('db');
-    const target = latest.books.find(b => b.id === book.id);
-    if (!target || target.cover) return;
-    target.cover = '/api/img/' + img;
-    await redis.set('db', latest);
+    await app.withLock(async () => {
+      const latest = await redis.get('db');
+      const target = latest.books.find(b => b.id === book.id);
+      if (!target || target.cover) return;
+      target.cover = '/api/img/' + img;
+      await redis.set('db', latest);
+    });
   } catch (e) {
     console.error('Cover failed:', e.message);
   }

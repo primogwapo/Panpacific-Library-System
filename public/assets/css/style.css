@@ -806,3 +806,9 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
   body.public .cf-nav{display:none!important}
   body.public .cf-stage{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
+
+/* ===== transparent na top bar sa phone ===== */
+@media (max-width:760px){
+  body.shell .wrap .top,html.dark body.shell .wrap .top{background:transparent!important;box-shadow:none!important;border:0!important;pointer-events:none}
+  body.shell .wrap .top > *{pointer-events:auto}
+}

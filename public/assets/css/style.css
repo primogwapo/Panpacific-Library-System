@@ -790,3 +790,7 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 /* ===== favicon in the sidebar ===== */
 .side .logo img{content:url(../images/favicon.png);width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;box-sizing:border-box}
 
+/* ===== square sign-in logo on phones ===== */
+@media (max-width:760px){
+  .authwrap .logo img.lg-w,.authwrap .logo img.lg-c{width:88px!important;height:88px!important;max-width:none!important;max-height:none!important;padding:6px;border-radius:18px;margin:0 auto 8px}
+}

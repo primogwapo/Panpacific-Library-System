@@ -773,3 +773,6 @@ body.public .cf-cta{display:flex;justify-content:flex-end;gap:10px;margin:20px 2
 body.public .cf-cta .btn.ghost{background:rgba(255,255,255,.18);color:#fff;border:0}
 @media (max-width:760px){body.public .cf-stage{height:310px}body.public .cf-card{width:190px;height:285px}body.public .cf-cta{justify-content:center}}
 body.public .cf-card .cf-img,body.public .cf-card .cf-img img{max-height:none}
+
+/* ===== photo behind the public showcase ===== */
+body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(../images/login-background.jpg) center/cover no-repeat fixed}

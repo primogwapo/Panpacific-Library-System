@@ -834,3 +834,9 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
 html:has(body.public){background:#04150e}
 body.public{background:transparent!important}
 body.public::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.92) 85%,#04150e),url(../images/login-background.jpg) center/cover no-repeat}
+
+/* ===== sign-in panel attached to the bottom on phones ===== */
+@media (max-width:980px){
+  .authwrap[data-mode=login] .slider{left:0;right:0;border-radius:32px 32px 0 0;border-bottom:0;
+    transform:translateY(calc(100vh - var(--ph) - 16px))!important;transform:translateY(calc(100dvh - var(--ph) - 16px))!important}
+}

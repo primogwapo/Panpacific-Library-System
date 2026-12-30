@@ -776,3 +776,7 @@ body.public .cf-card .cf-img,body.public .cf-card .cf-img img{max-height:none}
 
 /* ===== photo behind the public showcase ===== */
 body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(../images/login-background.jpg) center/cover no-repeat fixed}
+
+/* ===== favicon as the public header logo ===== */
+.pubbar .brand img{content:url(../images/favicon.png);width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;box-sizing:border-box}
+.pubbar{padding-left:max(24px,env(safe-area-inset-left));box-sizing:border-box}

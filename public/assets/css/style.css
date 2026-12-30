@@ -807,20 +807,25 @@ body.public{background:linear-gradient(rgba(4,21,14,.45),rgba(4,21,14,.85)),url(
   body.public .cf-stage{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
 
-/* ===== transparent na top bar sa phone ===== */
+/* ===== transparent top bar on phone ===== */
 @media (max-width:760px){
   body.shell .wrap .top,html.dark body.shell .wrap .top{background:transparent!important;box-shadow:none!important;border:0!important;pointer-events:none}
   body.shell .wrap .top > *{pointer-events:auto}
 }
 
-/* ===== phone: search at bell lang ang lumulutang ===== */
+/* ===== phone: search at bell floating ===== */
 @media (max-width:760px){
   html body.shell .wrap .top,html.dark body.shell .wrap .top{background:transparent!important}
   html body.shell .top .gs input,html body.shell .top .bell{background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(6,42,25,.14)}
   html.dark body.shell .top .gs input,html.dark body.shell .top .bell{background:rgba(22,39,30,.7)}
 }
 
-/* ===== phone: logo lang sa public header ===== */
+/* ===== phone: logo on public header ===== */
 @media (max-width:760px){
   .pubbar .brand .wm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* ===== phone:small logo on sign-in ===== */
+@media (max-width:760px){
+  .authwrap .logo img.lg-w,.authwrap .logo img.lg-c{width:60px!important;height:60px!important;padding:4px;border-radius:14px;margin:12px auto 8px}
 }

@@ -43,31 +43,6 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
   html body.shell .side nav .ind{background:rgba(255,255,255,.24)}
   html body.shell .side .ic{width:22px;height:22px}
 }
-
-/* cart panel: clip it, and fade the tick out while the X shows */
-html body .pc-right{overflow:hidden}
-html body .pc-right:hover .pc-done,
-html body .pc-right:focus-within .pc-done{opacity:0;visibility:hidden}
-html body .pc-done{transition:transform .5s,opacity .2s,visibility .2s}
-
-/* guest page: same photo as sign in / sign up */
-body.public{background:transparent}
-body.public::before{content:"";position:fixed;inset:0;z-index:-1;
-  background:linear-gradient(rgba(6,42,25,.35),rgba(6,42,25,.55)),url(assets/images/login-background.jpg) center/cover no-repeat}
-body.public .cf h3{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
-body.public .pubfoot{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
-
-/* carousel arrows at the far left and right */
-.cf{display:grid;grid-template-columns:minmax(0,1fr)}
-.cf>h3{grid-area:1/1}
-.cf>.cf-stage{grid-area:2/1}
-.cf>.cf-nav{grid-area:2/1;align-self:center;justify-content:space-between;position:relative;z-index:20;pointer-events:none}
-.cf-nav .btn{pointer-events:auto;width:46px;height:46px;padding:0;border-radius:50%;font-size:24px}
-
-/* phones: swipe the carousel, no arrows */
-@media (max-width:760px){
-  .cf>.cf-nav{display:none}
-}
 </style>
 </head>
 <body>
@@ -76,6 +51,6 @@ body.public .pubfoot{color:#fff;text-shadow:0 1px 6px rgba(6,42,25,.7)}
 <dialog id="ed"></dialog>
 <script src="assets/js/icons.js?v=20270104"></script>
 <script src="assets/js/editor.js?v=20270104"></script>
-<script src="assets/js/app.js?v=20270121"></script>
+<script src="assets/js/app.js?v=20270122"></script>
 </body>
 </html>

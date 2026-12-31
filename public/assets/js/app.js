@@ -102,7 +102,7 @@ let cfAt = 0, cfX = null, cfSwiped = false;
 const carousel = bs => {
   const f = [...bs].sort((a, b) => !!b.cover - !!a.cover).slice(0, 7); if (!f.length) return '';
   cfAt = Math.floor(f.length / 2);
-  return `<section class="cf" aria-roledescription="carousel" aria-label="Featured books"><h3 class="sr">Featured Books</h3><h2 class="cf-title" aria-live="polite">${esc(f[cfAt].title)}</h2><div class="cf-stage">${f.map((b, i) => `<article class="cf-card" tabindex="0" data-a="cf-go" data-i="${i}" ${cfPos(i, f.length)}><div class="cf-img">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : ic('books', 48)}</div><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available}/${b.copies} available</small><div class="cf-desc"><strong>${esc(b.title)}</strong><p>${esc(b.description || ABOUT[b.title] || 'No description yet.')}</p></div></article>`).join('')}</div><div class="cf-nav"><button type="button" class="btn" data-a="cf-step" data-v="-1" aria-label="Previous book">&lsaquo;</button><button type="button" class="btn" data-a="cf-step" data-v="1" aria-label="Next book">&rsaquo;</button></div><div class="cf-cta"><a class="btn" href="#/login">Borrow</a><button type="button" class="btn ghost" data-a="cf-info">Details</button></div></section>`;
+  return `<section class="cf" aria-roledescription="carousel" aria-label="Featured books"><h3 class="sr">Featured Books</h3><h2 class="cf-title" aria-live="polite">${esc(f[cfAt].title)}</h2><div class="cf-stage">${f.map((b, i) => `<article class="cf-card" tabindex="0" data-a="cf-go" data-i="${i}" ${cfPos(i, f.length)}><div class="cf-img">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : ic('books', 48)}</div><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p><small>${b.available}/${b.copies} available</small><div class="cf-desc"><strong>${esc(b.title)}</strong><p>${esc(b.description || ABOUT[b.title] || 'No description yet.')}</p></div></article>`).join('')}</div><div class="cf-nav"><button type="button" class="btn" data-a="cf-step" data-v="-1" aria-label="Previous book">&lsaquo;</button><button type="button" class="btn" data-a="cf-step" data-v="1" aria-label="Next book">&rsaquo;</button></div><div class="cf-cta"><a class="btn" href="#/login">Reserve</a><button type="button" class="btn ghost" data-a="cf-info">Details</button></div></section>`;
 };
 function cfPos(i, n) { let d = (i - cfAt + n) % n; if (d > n / 2) d -= n; return `style="--d:${d};--ad:${Math.abs(d)};z-index:${10 - Math.abs(d)}"${Math.abs(d) > 2 ? ' data-far' : ''}${d ? '' : ' data-mid'}`; }
 function cfShow(i) {
@@ -115,11 +115,12 @@ addEventListener('pointerup', e => { if (cfX !== null && Math.abs(e.clientX - cf
 /* ---------- book cards with cart ---------- */
 const cart = new Set();
 const cartIco = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const guestBtn = b => b.available > 0 ? '<a class="pc-buy pc-guest" href="#/login">Sign in to reserve</a>' : '<span class="pc-buy pc-guest off">Not available</span>';
 const bookCard = b => `<article class="pc${cart.has(b.id) ? ' clicked' : ''}">
 <div class="pc-top">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : ic('books', 48)}</div>
 <div class="pc-bottom">
   <div class="pc-left"><div class="pc-det"><h4>${esc(b.title)}</h4><p>${esc(b.author)}</p>${b.description ? `<p class="pc-short">${esc(b.description)}</p>` : ""}<small>${b.available > 0 ? `${b.available}/${b.copies} available` : 'Borrowed'}</small></div>
-    <button type="button" class="pc-buy" data-a="pc-add" data-id="${b.id}" aria-label="Add ${esc(b.title)} to cart"${b.available > 0 ? '' : ' disabled'}>${cartIco('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01M13 8v5M10.5 10.5h5')}</button></div>
+    ${!me ? guestBtn(b) : `<button type="button" class="pc-buy" data-a="pc-add" data-id="${b.id}" aria-label="Add ${esc(b.title)} to cart"${b.available > 0 ? '' : ' disabled'}>${cartIco('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01M13 8v5M10.5 10.5h5')}</button>`}</div>
   <div class="pc-right"><div class="pc-done">${cartIco('M5 12l5 5 9-10')}</div><div class="pc-det"><h4>${esc(b.title)}</h4><p>Added to your cart</p></div>
     <button type="button" class="pc-remove" data-a="pc-remove" data-id="${b.id}" aria-label="Remove ${esc(b.title)} from cart">${cartIco('M6 6l12 12M18 6L6 18')}</button></div>
 </div>
@@ -130,8 +131,8 @@ V.browse = async () => {
   cur = f => bs.filter(b => has(f, b.id, b.title, b.author, b.isbn, b.category)).map(bookCard).join('') || '<p class="pnone">No books found.</p>';
   return ''
     + (inn ? '' : carousel(bs))
-    + (inn ? titlebar('Library Books', `<button class="btn" data-a="acquire">${ic('plus', 14)} Acquire <span id="cartn">${cart.size ? `(${cart.size})` : ''}</span></button>` + search('Search by ID or title'))
-    + `<div class="pgrid" id="tb">${cur('')}</div>` : '');
+    + titlebar(inn ? 'Library Books' : 'All books', (inn ? `<button class="btn" data-a="acquire">${ic('plus', 14)} Reserve <span id="cartn">${cart.size ? `(${cart.size})` : ''}</span></button>` : '') + search('Search by ID or title'))
+    + `<div class="pgrid" id="tb">${cur('')}</div>`;
 };
 
 V.catalog = async t => {
@@ -396,7 +397,7 @@ A.resetok = async t => {
 A.copytmp = async t => { try { await navigator.clipboard.writeText(t.dataset.p); flash('Copied.'); } catch { flash('Select the password and copy it.', 1); } };
 A.acquire = async () => {
   const ids = [...cart];
-  if (!ids.length) return flash('Tick at least one book to acquire.', 1);
+  if (!ids.length) return flash('Add at least one book to your cart to reserve.', 1);
   const r = await api('POST', 'borrow', { ids }); cart.clear(); await render(); flash(r.message);
 };
 A['cf-info'] = () => $('.cf-card[data-mid]')?.classList.toggle('show');

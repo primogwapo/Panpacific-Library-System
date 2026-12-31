@@ -103,5 +103,52 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
 <script src="assets/js/icons.js?v=20270104"></script>
 <script src="assets/js/editor.js?v=20270104"></script>
 <script src="assets/js/app.js?v=20270136"></script>
+<!-- ===== transitions: splash title, fade-up, scroll reveal, button spinner ===== -->
+<style>
+  .fx-brand{position:absolute;left:0;right:0;top:calc(50% + 80px);text-align:center;color:#0b3d24;font:700 24px 'Montserrat',system-ui,sans-serif}
+  .fx-brand small{display:block;margin-top:6px;font-size:13px;font-weight:400;color:#6b7f73}
+  .fx-busy{position:relative;color:transparent!important;pointer-events:none}
+  .fx-busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:fxSpin .7s linear infinite}
+  @keyframes fxSpin{to{transform:rotate(360deg)}}
+</style>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate || !window.IntersectionObserver) return;
+  const rise = (el, delay = 0, ms = 550) => el.animate([{ opacity: 0, translate: '0 22px' }, { opacity: 1, translate: '0 0' }], { duration: ms, delay, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+
+  // library name fades in under the splash logo
+  const splash = document.getElementById('splash');
+  if (splash) { const t = document.createElement('div'); t.className = 'fx-brand'; t.innerHTML = 'PU Library<small>Panpacific University</small>'; splash.insertBefore(t, splash.querySelector('.sp-fill')); rise(t, 500); }
+
+  // items fade up one after another, when they first come on screen
+  const PICK = '.pubbar, .cf-title, .cf-stage, .cf-cta, .authform form > *, .authform > :not(form), main .titlebar, main .card, main .cards4 > *, main .pc, main .rsv-card, main tbody tr';
+  const seen = new WeakSet(); let order = 0, timer;
+  const io = new IntersectionObserver(list => list.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target); e.target.style.opacity = '';
+    rise(e.target, Math.min(order++, 8) * 80);
+    clearTimeout(timer); timer = setTimeout(() => order = 0, 120);
+  }));
+  const scan = () => {
+    if (document.activeElement?.matches('#q, #rsvq')) return; // no flicker while searching
+    document.querySelectorAll(PICK).forEach(el => {
+      if (seen.has(el)) return; seen.add(el);
+      if (el.parentElement.closest(PICK)) return;
+      el.style.opacity = '0'; io.observe(el);
+    });
+  };
+  const app = document.getElementById('app');
+  new MutationObserver(list => {
+    scan();
+    list.forEach(m => { if (m.target.classList?.contains('cf-title')) rise(m.target, 0, 350); }); // title changes with the book
+  }).observe(app, { childList: true, subtree: true });
+  scan();
+
+  // spinner on a form button while the server is working
+  addEventListener('submit', e => e.submitter?.classList.add('fx-busy'), true);
+  const send = window.fetch;
+  window.fetch = (...a) => send(...a).finally(() => document.querySelectorAll('.fx-busy').forEach(b => b.classList.remove('fx-busy')));
+})();
+</script>
 </body>
 </html>

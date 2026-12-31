@@ -106,7 +106,8 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
 <!-- ===== transitions: splash title, fade-up, scroll reveal, button spinner ===== -->
 <style>
   .fx-brand{position:absolute;left:0;right:0;top:calc(50% + 80px);text-align:center;color:#0b3d24;font:700 24px 'Montserrat',system-ui,sans-serif}
-  .fx-brand small{display:block;margin-top:6px;font-size:13px;font-weight:400;color:#6b7f73}
+  .fx-brand{font-weight:400!important}
+  .fx-brand small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#0b3d24;letter-spacing:.35em;padding-left:.35em}
   .fx-busy{position:relative;color:transparent!important;pointer-events:none}
   .fx-busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:fxSpin .7s linear infinite}
   @keyframes fxSpin{to{transform:rotate(360deg)}}
@@ -118,7 +119,7 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
 
   // library name fades in under the splash logo
   const splash = document.getElementById('splash');
-  if (splash) { const t = document.createElement('div'); t.className = 'fx-brand'; t.innerHTML = 'PU Library<small>Panpacific University</small>'; splash.insertBefore(t, splash.querySelector('.sp-fill')); rise(t, 500); }
+  if (splash) { const t = document.createElement('div'); t.className = 'fx-brand'; t.innerHTML = 'Panpacific University<small>LIBRARY</small>'; splash.insertBefore(t, splash.querySelector('.sp-fill')); rise(t, 500); }
 
   // items fade up one after another, when they first come on screen
   const PICK = '.pubbar, .cf-title, .cf-stage, .cf-cta, .authform form > *, .authform > :not(form), main .titlebar, main .card, main .cards4 > *, main .pc, main .rsv-card, main tbody tr';

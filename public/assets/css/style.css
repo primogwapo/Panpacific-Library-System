@@ -885,3 +885,6 @@ html body main.page-in{animation:none!important}
 .pw input{height:44px}
 html body .authwrap .pw input[type=password]:not(:placeholder-shown){font-size:20px!important;letter-spacing:2px}
 @media (max-width:760px){.pw input{height:48px}}
+
+/* keep the sliding check mark inside the cart panel */
+.pc-right{overflow:hidden}

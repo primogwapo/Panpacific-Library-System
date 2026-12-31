@@ -311,7 +311,7 @@ function shell(inner) {
 
 function auth(m) {
   document.body.className = 'auth';
-  const L = m === 'login', f = (n, p, t = 'text', x = '') => `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`;
+  const L = m === 'login', f = (n, p, t = 'text', x = '') => { const i = `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`; return t === 'password' ? `<div class="pw">${i}<button type="button" data-a="pw-show" aria-label="Show password">Show</button></div>` : i; };
   $('#app').innerHTML = `<div class="authwrap" data-mode="${m}">
 <section class="pane authform p-login">${logo()}<h1>Welcome Back !!</h1><p class="lead">Please enter your credentials to log in</p>
 <form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<a class="forgot" href="#" data-a="forgot">Forgot password?</a><button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
@@ -383,6 +383,10 @@ function tick() {
 const ent = () => R()[0], A = {};
 A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); cart.clear(); me = null; go('/browse'); };
 A.gear = (t, e, force) => D('dlg', 'Change Credentials', 'gear', (force ? '<p style="margin:0 0 12px;font-size:13px">Your password was reset. Please choose a new password.</p>' : '') + `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="8" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
+A['pw-show'] = t => {
+  const i = t.previousElementSibling, show = i.type === 'password';
+  i.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
+};
 A.forgot = (t, e) => {
   e.preventDefault(); const em = $('.p-login input[name=email]')?.value || '';
   D('dlg', 'Forgot Password', 'key', `<form data-f="forgot"><p style="margin:0 0 12px;font-size:13px">${set.mail ? 'Enter your account email and we will send you a link to choose a new password.' : 'Enter your account email. The librarian will be notified and can give you a temporary password.'}</p><div class="fields"><input type="email" name="email" placeholder="Email" aria-label="Email" value="${esc(em)}" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">${set.mail ? 'SEND LINK' : 'SEND REQUEST'}</button></div></form>`);

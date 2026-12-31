@@ -143,7 +143,7 @@ body.public{background:var(--bg);display:flex;flex-direction:column;min-height:1
 .dl{display:grid;grid-template-columns:auto 1fr;gap:9px 20px;font-size:13px;margin:0 0 22px}.dl dt{font-weight:600;color:var(--mut)}.dl dd{margin:0;word-break:break-word}
 .chk{width:18px;height:18px;accent-color:var(--g800);cursor:pointer}
 @media (max-width:980px){.band{display:none}.withband{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:reduce){.bigcard,.slider,.pane,.msg{transition:none!important}.bigcard:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){.bigcard,.slider{transition:none!important}.bigcard:hover{transform:none}}
 
 /* ===== v2: book covers, image editor, full responsive ===== */
 #app{display:contents}
@@ -864,3 +864,8 @@ html body main.page-in{animation:none!important}
 .pc-guest{font-size:11px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none;padding:4px}
 .pc-guest.off{opacity:.5;cursor:default}
 .pc-guest.off:hover{background:#f1f1f1}
+
+/* show / hide password */
+.pw{position:relative;display:grid}
+.pw input{width:100%;padding-right:64px!important}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#0b3d24;font:600 12px 'Montserrat',system-ui,sans-serif;text-shadow:none;padding:8px;cursor:pointer}

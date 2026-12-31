@@ -869,3 +869,8 @@ html body main.page-in{animation:none!important}
 .pw{position:relative;display:grid}
 .pw input{width:100%;padding-right:64px!important}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#0b3d24;font:600 12px 'Montserrat',system-ui,sans-serif;text-shadow:none;padding:8px;cursor:pointer}
+
+/* sign in / sign up: the side being opened fades in */
+.authwrap[data-mode=login] :is(.p-login,.m-login),
+.authwrap[data-mode=register] :is(.p-reg,.m-reg){animation:authIn .8s ease .35s both}
+@keyframes authIn{from{opacity:0}to{opacity:1}}

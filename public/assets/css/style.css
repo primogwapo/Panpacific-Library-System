@@ -880,3 +880,8 @@ html body main.page-in{animation:none!important}
 .authform>.alt{--i:7}
 @keyframes authUp{from{opacity:0;translate:0 22px}}
 @media (prefers-reduced-motion:reduce){@keyframes authUp{from{opacity:0}}}
+
+/* hidden password: medium-sized dots, same box height */
+.pw input{height:44px}
+html body .authwrap .pw input[type=password]:not(:placeholder-shown){font-size:20px!important;letter-spacing:2px}
+@media (max-width:760px){.pw input{height:48px}}

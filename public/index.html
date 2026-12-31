@@ -108,6 +108,7 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
   .fx-brand{position:absolute;left:0;right:0;top:calc(50% + 80px);text-align:center;color:#0b3d24;font:700 24px 'Montserrat',system-ui,sans-serif}
   .fx-brand{font-weight:400!important}
   .fx-brand small{display:block;margin-top:2px;font-size:12px;font-weight:700;color:#0b3d24;letter-spacing:.35em;padding-left:.35em}
+  .fx-wait #app .cf-card{animation-play-state:paused!important}
   .fx-busy{position:relative;color:transparent!important;pointer-events:none}
   .fx-busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:fxSpin .7s linear infinite}
   @keyframes fxSpin{to{transform:rotate(360deg)}}
@@ -115,7 +116,7 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate || !window.IntersectionObserver) return;
-  const rise = (el, delay = 0, ms = 550) => el.animate([{ opacity: 0, translate: '0 22px' }, { opacity: 1, translate: '0 0' }], { duration: ms, delay, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  const rise = (el, delay = 0, ms = 800) => el.animate([{ opacity: 0, translate: '0 22px' }, { opacity: 1, translate: '0 0' }], { duration: ms, delay, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
 
   // library name fades in under the splash logo
   const splash = document.getElementById('splash');
@@ -127,10 +128,19 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
   const io = new IntersectionObserver(list => list.forEach(e => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target); e.target.style.opacity = '';
-    rise(e.target, Math.min(order++, 8) * 80);
+    rise(e.target, Math.min(order++, 8) * 130);
     clearTimeout(timer); timer = setTimeout(() => order = 0, 120);
   }));
+  // hold the entrance until the splash starts to open, so it can be seen
+  const covered = () => splash && splash.isConnected && !splash.style.maskImage && !splash.style.webkitMaskImage;
+  const hold = on => document.documentElement.classList.toggle('fx-wait', on);
+  if (covered()) {
+    hold(true);
+    const gate = new MutationObserver(() => { if (!covered()) { gate.disconnect(); hold(false); scan(); } });
+    gate.observe(splash, { attributes: true }); gate.observe(document.body, { childList: true });
+  }
   const scan = () => {
+    if (covered()) return;
     if (document.activeElement?.matches('#q, #rsvq')) return; // no flicker while searching
     document.querySelectorAll(PICK).forEach(el => {
       if (seen.has(el)) return; seen.add(el);

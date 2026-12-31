@@ -854,3 +854,8 @@ html:has(body.auth){background:#2b5747}
   html body select,
   html body textarea{font-size:16px!important}
 }
+
+/* ===== no fade when switching sections ===== */
+html body main{transition:none!important}
+html body main.loading{opacity:1!important}
+html body main.page-in{animation:none!important}

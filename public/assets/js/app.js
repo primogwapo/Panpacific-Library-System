@@ -1,6 +1,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+IC.eyeoff = '<path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.39-1.61M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20"/>';
 IC.bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
 IC.calendar = '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>';
 IC.chevL = '<path d="m15 18-6-6 6-6"/>'; IC.chevR = '<path d="m9 18 6-6-6-6"/>';
@@ -311,7 +312,7 @@ function shell(inner) {
 
 function auth(m) {
   document.body.className = 'auth';
-  const L = m === 'login', f = (n, p, t = 'text', x = '') => { const i = `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`; return t === 'password' ? `<div class="pw">${i}<button type="button" data-a="pw-show" aria-label="Show password">Show</button></div>` : i; };
+  const L = m === 'login', f = (n, p, t = 'text', x = '') => { const i = `<input type="${t}" name="${n}" placeholder="${p}" aria-label="${p}" ${x}>`; return t === 'password' ? `<div class="pw">${i}<button type="button" data-a="pw-show" aria-label="Show password">${ic('eye', 18)}</button></div>` : i; };
   $('#app').innerHTML = `<div class="authwrap" data-mode="${m}">
 <section class="pane authform p-login">${logo()}<h1>Welcome Back !!</h1><p class="lead">Please enter your credentials to log in</p>
 <form data-f="login">${f('email', 'Email', 'email', 'required')}${f('password', 'Password', 'password', 'required')}<a class="forgot" href="#" data-a="forgot">Forgot password?</a><button class="btn wide">SIGN IN</button></form><p class="alt"><a href="#/browse">Browse the catalog</a></p></section>
@@ -385,7 +386,7 @@ A.logout = async (t, e) => { e.preventDefault(); await api('POST', 'logout'); ca
 A.gear = (t, e, force) => D('dlg', 'Change Credentials', 'gear', (force ? '<p style="margin:0 0 12px;font-size:13px">Your password was reset. Please choose a new password.</p>' : '') + `<form data-f="pw"><div class="fields"><input type="password" name="current" placeholder="Enter Current Password" aria-label="Current password" autocomplete="current-password" required><input type="password" name="new" placeholder="Enter New Password" aria-label="New password" minlength="8" autocomplete="new-password" required><input type="password" name="confirm" placeholder="Confirm New Password" aria-label="Confirm new password" autocomplete="new-password" required></div><div class="acts"><button type="button" class="btn grey" data-close>CANCEL</button><button class="btn">CONFIRM</button></div></form>`);
 A['pw-show'] = t => {
   const i = t.previousElementSibling, show = i.type === 'password';
-  i.type = show ? 'text' : 'password'; t.textContent = show ? 'Hide' : 'Show'; t.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
+  i.type = show ? 'text' : 'password'; t.innerHTML = ic(show ? 'eyeoff' : 'eye', 18); t.setAttribute('aria-label', (show ? 'Hide' : 'Show') + ' password');
 };
 A.forgot = (t, e) => {
   e.preventDefault(); const em = $('.p-login input[name=email]')?.value || '';

@@ -150,5 +150,28 @@ html.dark body.shell .band{background:#16271e;color:#e6f1ea}
   window.fetch = (...a) => send(...a).finally(() => document.querySelectorAll('.fx-busy').forEach(b => b.classList.remove('fx-busy')));
 })();
 </script>
+<!-- ===== featured books: 3D coverflow transition ===== -->
+<style>
+  body.public .cf-stage{perspective:1200px}
+  body.public .cf-card{transform:translateX(calc(-50% + var(--d) * 180px)) rotateY(calc(var(--d) * -22deg)) scale(calc(1 - var(--ad) * .13));filter:brightness(calc(1 - var(--ad) * .22));transition:transform .8s cubic-bezier(.22,1,.36,1),filter .8s,opacity .6s;animation:cfFan .9s cubic-bezier(.22,1,.36,1) .15s backwards}
+  body.public .cf-card[data-mid] .cf-img img{box-shadow:0 26px 50px rgba(0,0,0,.6)}
+  @keyframes cfFan{from{translate:calc(var(--d) * -180px) 40px;opacity:0}}
+  @media (max-width:760px){body.public .cf-card{transform:translateX(calc(-50% + var(--d) * 70px)) rotateY(calc(var(--d) * -20deg)) scale(calc(1 - var(--ad) * .15))}}
+  @media (prefers-reduced-motion:reduce){body.public .cf-card{animation:none;transition:none}}
+</style>
+<script>
+// moves to the next book every 4 seconds; waits while someone is using the carousel
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let last = Date.now();
+  const touched = e => { if (e.target.closest?.('.cf')) last = Date.now(); };
+  ['pointerdown', 'pointermove', 'click', 'keydown'].forEach(t => addEventListener(t, touched, true));
+  setInterval(() => {
+    const cf = document.querySelector('body.public .cf');
+    if (!cf || document.hidden || cf.matches(':hover, :focus-within') || cf.querySelector('.cf-card.show') || Date.now() - last < 4000) return;
+    last = Date.now(); cf.querySelector('[data-v="1"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }, 500);
+})();
+</script>
 </body>
 </html>
